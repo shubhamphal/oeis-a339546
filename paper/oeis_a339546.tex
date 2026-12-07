@@ -1,0 +1,898 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,enumitem,placeins}
+\usepackage{xurl}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\setlist[enumerate]{label=\textup{(\arabic*)},leftmargin=2.4em,itemsep=2pt,topsep=4pt}
+\setlist[itemize]{leftmargin=1.8em,itemsep=2pt,topsep=4pt}
+\raggedbottom
+
+\title[Topological Defect Scars in Maximum-Volume Inscribed Polyhedra]{Topological Defect Scars in Maximum-Volume Inscribed Polyhedra and a Disproof of the Extremal Minimum-Valence Conjecture}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 52A40, 52B10; Secondary 05C10, 52C05, 53A70.}
+\keywords{Maximum-volume inscribed polyhedra, Fejes T\'oth volume deficit, medial triangulations, topological defect scars, discrete Gauss curvature, planar rotation systems, OEIS A339546, OEIS A081621}
+
+\begin{document}
+
+\begin{abstract}
+OEIS sequence A339546 enumerates the 3-connected planar triangulations on $n \ge 4$ vertices that maximize the minimum vertex valence and, subject to that maximum, minimize the number of vertices attaining it. Hugo Pfoertner conjectured that the 1-skeleton of every $n$-vertex polyhedron of maximum volume inscribed in the unit sphere $S^2 \subset \mathbb{R}^3$ satisfies this extremal minimum-valence property, a combinatorial reformulation for $n = 12$ and $n \ge 14$ of the classical mediality question of Goldberg, Grace, and Berman--Hanes recorded in OEIS A081621. Both conjectures fail for all sufficiently large $n$. Every maximum-volume $n$-vertex polyhedron $P_n$ inscribed in $S^2$ has volume deficit $(4\pi/3 - \mathrm{vol}(P_n)) = C_{\mathrm{FT}}/n + O(n^{-4/3})$ with $C_{\mathrm{FT}} = 4\pi^2/\sqrt{3}$, and for all sufficiently large $n$ its simplicial 1-skeleton contains at least $c_- n^{1/6}$ vertices of valence at most $5$ and at least $c_+ n^{1/6}$ vertices of valence at least $7$, where $c_-, c_+ > 0$ are universal constants. In particular, the total number of non-hexagonal vertices grows at least on the order of $n^{1/6}$, whereas a medial triangulation with $n \ge 14$ has only $12$ vertices of valence $5$ and $n - 12$ vertices of valence $6$. The proof combines a seam-free two-scale Voronoi--Delone hexagonal upper bound of order $C_{\mathrm{FT}}/n + O(n^{-4/3})$, a coercive Finsler--Hadwiger lower bound capturing all quadratic edge-strain deviations from $\ell_0(n) = \sqrt{8\pi/(\sqrt{3}\,n)}$ together with Delone regularity, and a quantitative nonlinear discrete Gauss Theorema Egregium on orientation-preserving maps from hexagonal lattice balls into $S^2$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:1}
+
+\subsection{The extremal minimum-valence and mediality conjectures}\label{subsec:1.1}
+
+Let $S^2 = \{x \in \mathbb{R}^3 : \|x\| = 1\}$ denote the Euclidean unit sphere and $B^3 = \{x \in \mathbb{R}^3 : \|x\| < 1\}$ the open unit ball of volume $V_{\mathrm{ball}} = 4\pi/3$. For each integer $n \ge 4$, let $\mathcal{I}_n$ denote the family of $n$-element subsets $S \subset S^2$, and write
+\begin{equation}\label{eq:1}
+V(S) = \mathrm{vol}_3(\mathrm{conv}(S)), \qquad \Delta(S) = \frac{4\pi}{3} - V(S),
+\end{equation}
+
+for the three-dimensional Lebesgue volume of the inscribed convex polyhedron $\mathrm{conv}(S)$ and its volume deficit relative to $B^3$. By compactness of $(S^2)^n$, the supremum $\sup_{S \in \mathcal{I}_n} V(S)$ is attained by at least one configuration $S_n \in \mathcal{I}_n$ with $V(S_n) > 0$. Berman and Hanes \cite{ref2} proved that every maximizer $\mathrm{conv}(S_n)$ is a simplicial convex 3-polytope in strict convex position, so together with Balinski's theorem \cite{ref1} and Euler's polyhedral formula its 1-skeleton $G(S_n)$ is a 3-connected planar triangulation on $n$ vertices with $3n - 6$ edges, $2n - 4$ triangular faces, and average vertex valence $6 - 12/n$.
+
+A 3-connected planar triangulation $G$ on $n \ge 4$ vertices is called \emph{medial} if every vertex $u$ of $G$ has valence $\deg_G(u)$ equal to $\lfloor 6 - 12/n \rfloor$ or $\lceil 6 - 12/n \rceil$. The notion arose in Goldberg's study of extremal polyhedra \cite{ref9}, Grace's numerical search for maximum-volume inscribed polyhedra \cite{ref10}, and the theoretical and computational analysis of Berman and Hanes \cite{ref2}, and is recorded for maximum-volume inscribed polyhedra by Hugo Pfoertner in OEIS entry A081621 \cite{ref18}; see also Mutoh \cite{ref17}, Horv\'ath and L\'angi \cite{ref15}, Hoehner and Ledford \cite{ref14}, and Hoehner \cite{ref13}. In the companion entry OEIS A339546 \cite{ref19}, Pfoertner introduced the sequence $a(n)$ ($n \ge 4$) counting the isomorphism classes of 3-connected planar triangulations $G$ on $n$ vertices that maximize the minimum valence
+\begin{equation*}
+\delta(G) = \min_{u \in V(G)} \deg_G(u)
+\end{equation*}
+
+among all $n$-vertex 3-connected planar triangulations and, among those attaining this maximum, minimize the multiplicity
+\begin{equation*}
+\mu(G) = |\{u \in V(G) : \deg_G(u) = \delta(G)\}|.
+\end{equation*}
+
+Motivated by exact solutions for small $n$ and extensive numerical optimization up to moderate vertex counts, Pfoertner conjectured in \cite{ref19} that for every $n \ge 4$, the 1-skeleton $G(S_n)$ of every maximum-volume $n$-vertex polyhedron inscribed in $S^2$ satisfies this extremal minimum-valence property.
+
+For small values of $n$, every rigorously determined maximizer indeed satisfies both mediality and the extremal minimum-valence condition of A339546. Specifically, the maximizers for $n \in \{4, 5, 6, 7, 8\}$ were determined by Fejes T\'oth \cite{ref7} and Berman and Hanes \cite{ref2} (with $n = 8$ given by an explicit one-parameter snub disphenoid), the regular icosahedron for $n = 12$ follows from Fejes T\'oth's spherical-triangle volume inequality \cite{ref7}, the symmetric triaugmented triangular prism for $n = 9$ was established by Hoehner and Ledford \cite{ref14}, and the cases $n = 10$ (a gyroelongated square bipyramid of valence type $4^2 5^8$) and $n = 32$ (an inscribed pentakis dodecahedron of valence type $5^{12} 6^{20}$) were established by Hoehner \cite{ref13}. Table 1 summarizes eight closed-form optimal inscribed polyhedra and the convergence of their normalized deficit $n\,\Delta(S_n)$ toward the Fejes T\'oth constant
+\begin{equation}\label{eq:2}
+C_{\mathrm{FT}} = \frac{4\pi^2}{\sqrt{3}} = 22.79287503\dots,
+\end{equation}
+
+with $V_{\mathrm{ball}} = 4.18879020\dots$ and relative constant $C_{\mathrm{FT}} / V_{\mathrm{ball}} = \pi\sqrt{3} = 5.44139809\dots$. All decimal values in Table 1 are rounded to the final displayed digit.
+\begin{table}[htbp]
+\centering
+\caption{Closed-form maximum-volume inscribed polyhedra in $S^2$ for $n \in \{4, 5, 6, 7, 8, 9, 12, 32\}$ \cite{ref2,ref7,ref13,ref14}, all of which are medial and satisfy the A339546 extremal minimum-valence condition.}\label{tab:1}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}rlllrrrr@{}}
+\toprule
+$n$ & Type & Maximizer & Exact $V(S_n)$ & $V(S_n)$ & $\Delta(S_n)$ & $n\,\Delta(S_n)$ & $n\,\Delta(S_n)/C_{\mathrm{FT}}$ \\
+\midrule
+4 & $3^4$ & Reg.\ tetrahedron & $8/(9\sqrt{3})$ & 0.51320024 & 3.67558997 & 14.702360 & 0.645042 \\
+5 & $3^2 4^3$ & Triangular bipyramid & $\sqrt{3}/2$ & 0.86602540 & 3.32276480 & 16.613824 & 0.728904 \\
+6 & $4^6$ & Reg.\ octahedron & $4/3$ & 1.33333333 & 2.85545687 & 17.132741 & 0.751671 \\
+7 & $4^5 5^2$ & Pentagonal bipyramid & $\frac{5}{12}\sqrt{10+2\sqrt{5}}$ & 1.58509419 & 2.60369601 & 18.225872 & 0.799630 \\
+8 & $4^4 5^4$ & Snub disphenoid & $\sqrt{(475+29\sqrt{145})/250}$ & 1.81571610 & 2.37307410 & 18.984593 & 0.832918 \\
+9 & $4^3 5^6$ & Triaugmented prism & $3\sqrt{2\sqrt{3}-3}$ & 2.04375012 & 2.14504009 & 19.305361 & 0.846991 \\
+12 & $5^{12}$ & Reg.\ icosahedron & $\frac{2}{3}\sqrt{10+2\sqrt{5}}$ & 2.53615071 & 1.65263949 & 19.831674 & 0.870082 \\
+32 & $5^{12} 6^{20}$ & Pentakis dodecahedron & $\frac{2}{3}\sqrt{10(5-\sqrt{5})}$ & 3.50487408 & 0.68391612 & 21.885316 & 0.960182 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the computational side, Pfoertner noted in OEIS entry A081621 \cite{ref18} on January 8, 2026 that at $n = 33$ there is a numerically generated non-medial candidate containing a vertex of valence $7$ whose volume slightly exceeds the best known medial configuration, although global optimality at any fixed $n = 33$ remains unproved. In the asymptotic regime $n \to \infty$, Fejes T\'oth \cite{ref6,ref7} discovered the leading behavior $\Delta(S_n) = (C_{\mathrm{FT}} + o(1))/n$, which was proved for general smooth strictly convex bodies by Gruber \cite{ref11} and linked to hexagonal Delone asymptotics and power-diagram momentum identities by B\"or\"oczky and Ludwig \cite{ref3} and Gruber \cite{ref12}.
+
+From the perspective of condensed-matter physics on curved surfaces, Bowick, Nelson, and Travesset \cite{ref4} predicted that ground states of crystalline membranes and Thomson-like particles on $S^2$ cannot remain medial at large $n$: the $12$ disclinations required by Euler's relation induce prohibitive long-range Gaussian-curvature elastic strain, which is screened by the nucleation of additional $5$--$7$ dislocation pairs organized into \emph{grain-boundary scars}. In a closely related flat-surface setting, Tisdell, Choksi, and Lu \cite{ref20} established an $O(n^{1/4})$ upper bound on the number of non-hexagonal defects for optimal centroidal Voronoi quantizers on the flat hexagonal torus. On the positively curved sphere $S^2$, by contrast, intrinsic Gaussian curvature prevents any large defect-free hexagonal patch from embedding nearly isometrically, forcing a polynomial \emph{lower} bound on the number of topological defects of both signs.
+
+\subsection{Statement of main results}\label{subsec:1.2}
+
+For any finite simple graph $G = (V, E)$, define the total non-hexagonal defect count and the positively and negatively curved defect counts by
+\begin{equation}\label{eq:3}
+\begin{aligned}
+D(G) &= |\{u \in V : \deg_G(u) \ne 6\}|, \\
+D_-(G) &= |\{u \in V : \deg_G(u) \le 5\}|, \qquad D_+(G) = |\{u \in V : \deg_G(u) \ge 7\}|.
+\end{aligned}
+\end{equation}
+
+Write also
+\begin{equation}\label{eq:4}
+\ell_0(n) = \sqrt{\frac{8\pi}{\sqrt{3}\,n}} = \frac{3.809251227\dots}{\sqrt{n}}
+\end{equation}
+
+for the ideal equilateral edge length at which $2n - 4$ equilateral triangles of individual area $(\sqrt{3}/4)\ell_0(n)^2$ have total area matching the surface area $4\pi$ of $S^2$.
+
+The first main theorem resolves Pfoertner's OEIS A339546 conjecture \cite{ref19} and the asymptotic mediality conjecture of Goldberg, Grace, Berman--Hanes, and OEIS A081621 \cite{ref2,ref9,ref10,ref18} in the negative by proving a quantitative two-sided $\Omega(n^{1/6})$ defect-scar theorem for all maximum-volume inscribed polyhedra.
+
+\begin{theorem}[Two-sided defect scars and disproof of OEIS A339546 and A081621]\label{thm:1.1}
+There exist universal constants $c_-, c_+ > 0$ and an integer $N_0 \ge 14$ such that for every $n \ge N_0$ and every maximum-volume $n$-vertex set $S \in \mathcal{I}_n$, the 1-skeleton $G(S)$ is a 3-connected planar triangulation satisfying
+\begin{equation}\label{eq:5}
+D_-(G(S)) \ge c_- n^{1/6} \qquad \text{and} \qquad D_+(G(S)) \ge c_+ n^{1/6},
+\end{equation}
+and hence $D(G(S)) \ge (c_- + c_+) n^{1/6}$. Consequently, for every $n \ge N_0$ and every maximum-volume $n$-vertex set $S \in \mathcal{I}_n$, the graph $G(S)$ is neither medial nor minimum-valence extremal in the sense of OEIS A339546. In particular, the universal conjecture of OEIS A339546 is false.
+\end{theorem}
+
+Notice that if $G$ is any 3-connected planar triangulation on $n$ vertices with $n = 12$ or $n \ge 14$, then (Theorem 1.2) $G$ satisfies the A339546 extremal minimum-valence condition if and only if $G$ is medial, in which case $\delta(G) = 5$, $\mu(G) = D_-(G) = D(G) = 12$, and $D_+(G) = 0$. Thus Theorem 1.1 shows that both components of Pfoertner's condition fail quantitatively as $n \to \infty$: even when $\delta(G(S_n)) = 5$, the multiplicity of valence-$5$ (or lower) vertices diverges at least like $n^{1/6}$, and simultaneously at least $c_+ n^{1/6}$ vertices of valence at least $7$ appear in every maximizer.
+
+\begin{theorem}[Combinatorial characterization of A339546 extremality]\label{thm:1.2}
+For every 3-connected planar triangulation $G$ on $n \ge 4$ vertices, one has $\delta(G) \le 5$; if $\delta(G) = 5$, then $\mu(G) \ge 12$, with equality if and only if $\deg_G(u) \in \{5, 6\}$ for every $u \in V(G)$. Moreover, for $n = 12$ and for every $n \ge 14$, there exists a medial 3-connected planar triangulation $H_n$ on $n$ vertices with $\delta(H_n) = 5$ and $\mu(H_n) = 12$. Hence, whenever $n = 12$ or $n \ge 14$, a 3-connected planar triangulation $G$ on $n$ vertices satisfies the A339546 extremal minimum-valence property if and only if $G$ is medial.
+\end{theorem}
+
+Theorem 1.1 rests on three quantitative geometric and analytic theorems that are of independent interest. The first bridges the Fejes T\'oth asymptotic and its second-order remainder with an explicit $O(n^{-4/3})$ error and an all-edge quadratic strain lower bound.
+
+\begin{theorem}[Two-scale upper bound and coercive lower bound]\label{thm:1.3}
+\begin{enumerate}
+\item There exists a constant $C_{\mathrm{up}} > 0$ such that for every $n \ge 4$, some $n$-point subset $T_n \in \mathcal{I}_n$ obeys
+
+\begin{equation}\label{eq:6}
+\Delta(T_n) \le \frac{C_{\mathrm{FT}}}{n} + \frac{C_{\mathrm{up}}}{n^{4/3}}.
+\end{equation}
+\item There exist universal constants $c_{\mathrm{str}}, C_{\mathrm{rem}} > 0$ such that for every $n \ge 4$ and every maximum-volume configuration $S \in \mathcal{I}_n$,
+
+\begin{equation}\label{eq:7}
+\Delta(S) \ge \frac{C_{\mathrm{FT}}}{n} + \frac{c_{\mathrm{str}}}{n^2} \sum_{(u, v) :\, u \sim v} \left(\frac{\|u - v\|}{\ell_0(n)} - 1\right)^2 - \frac{C_{\mathrm{rem}}}{n^2},
+\end{equation}
+where the sum ranges over all ordered adjacent pairs $(u, v)$ in $G(S)$. Combining \eqref{eq:6} and \eqref{eq:7}, there exists a universal constant $C > 0$ such that for every $n \ge 4$ and every maximizer $S \in \mathcal{I}_n$,
+\begin{equation}\label{eq:8}
+\left|\Delta(S) - \frac{C_{\mathrm{FT}}}{n}\right| \le \frac{C}{n^{4/3}} \qquad \text{and} \qquad \sum_{(u, v) :\, u \sim v} \left(\frac{\|u - v\|}{\ell_0(n)} - 1\right)^2 \le C' n^{2/3},
+\end{equation}
+with $C' = (C_{\mathrm{up}} + C_{\mathrm{rem}})/c_{\mathrm{str}}$.
+\end{enumerate}
+\end{theorem}
+
+The second ingredient is a scale-invariant nonlinear discrete Gauss Theorema Egregium on the triangular lattice $\mathbb{Z}^2$ equipped with the hexagonal graph norm
+\begin{equation*}
+\|(a, b)\|_{\mathrm{hex}} = \begin{cases} \max(|a|, |b|) & \text{if } ab \ge 0, \\ |a| + |b| & \text{if } ab < 0, \end{cases}
+\end{equation*}
+
+the radius-$R$ hexagonal lattice ball $H_R = \{u \in \mathbb{Z}^2 : \|u\|_{\mathrm{hex}} \le R\}$, six-neighbor adjacency $u \sim_{\mathrm{hex}} v$ defined by $\|v - u\|_{\mathrm{hex}} = 1$, and positively oriented unit triangles $(u, u + (1, 0), u + (1, 1))$ and $(u, u + (1, 1), u + (0, 1))$. A discrete map $p : H_R \to S^2$ is called \emph{orientation-preserving} if $\|p(u)\| = 1$ for all $u \in H_R$ and $\det(p(u), p(v), p(w)) > 0$ for every positively oriented unit triangle $(u, v, w)$ in $H_R$, and define its quadratic edge-strain energy at target edge length $s > 0$ by
+\begin{equation}\label{eq:9}
+\mathcal{E}_R(p; s) = \frac{1}{2} \sum_{\substack{\{u, v\} \subset H_R \\ u \sim_{\mathrm{hex}} v}} \left(\frac{\|p(u) - p(v)\|}{s} - 1\right)^2.
+\end{equation}
+
+\begin{theorem}[Quantitative nonlinear discrete Gauss Theorema Egregium]\label{thm:1.4}
+Let $R \in \mathbb{N}$ and $s, M \in \mathbb{R}$ satisfy $s > 0$, $1 \le M \le R^2 s / 10^6$, and $M R s \le 1/400$. Then every orientation-preserving discrete map $p : H_R \to S^2$ satisfying the discrete Lipschitz bound $\|p(u) - p(v)\| \le M s$ for all adjacent $u, v \in H_R$ obeys
+\begin{equation}\label{eq:10}
+\mathcal{E}_R(p; s) \ge 10^{-13} R^6 s^4.
+\end{equation}
+\end{theorem}
+
+Notice that no lower bound on edge lengths and no smallness assumption on individual edge strains are needed in \eqref{eq:10}: only orientation preservation and the upper edge-length bound $\|p(u) - p(v)\| \le M s$ enter, and the exponent $R^6 s^4$ is sharp, being attained by radial gnomonic projection of a flat equilateral patch of side $s$ and diameter $\Theta(R s)$ (where pointwise metric distortion is $\Theta((R s)^2)$, its square is $\Theta(R^4 s^4)$, and integration over $|H_R| = 3R^2 + 3R + 1 = \Theta(R^2)$ edges yields $\Theta(R^6 s^4)$).
+
+The third ingredient couples Theorem 1.3(2) and Theorem 1.4 through disjoint defect-free hexagonal patches in $G(S_n)$ to give a sharp elastic lower bound in terms of $K = D(G(S_n))$.
+
+\begin{theorem}[Defect-controlled elastic volume-deficit lower bound]\label{thm:1.5}
+There exist universal constants $c_0, c_{\mathrm{el}}, C_{\mathrm{rem}} > 0$ and an integer $N_0 \ge 4$ such that for every $n \ge N_0$ and every maximum-volume configuration $S \in \mathcal{I}_n$ whose defect count $K = D(G(S))$ satisfies $K \le c_0 n^{1/6}$,
+\begin{equation}\label{eq:11}
+\Delta(S) \ge \frac{C_{\mathrm{FT}}}{n} + \frac{c_{\mathrm{el}}}{n \max(1, K)^2} - \frac{C_{\mathrm{rem}}}{n^2}.
+\end{equation}
+\end{theorem}
+
+\subsection{Heuristic scaling balance and proof architecture}\label{subsec:1.3}
+
+The exponent $1/6$ in Theorem 1.1 emerges from a clean competition between two mechanisms:
+\begin{enumerate}
+\item \textbf{Two-scale flat-patch upper bound.} Choose a maximal $d$-separated finite subset $F \subset S^2$ at mesoscopic scale $d = n^{-1/6}$ (which is also a $2d$-net on $S^2$ and splits $B^3$ into $|F| = \Theta(d^{-2})$ open spherical Voronoi cones $\mathcal{C}_P$ of angular radius $O(d)$ and inradius $\Omega(d)$). On the tangent plane at each site $P \in F$, the gnomonic image $\Omega_P$ of $\mathcal{C}_P$ is an open convex polygon satisfying $B(0, d/16) \subseteq \Omega_P \subseteq B(0, 6d)$; lay down a locally flat equilateral $A_2$ lattice of spacing $s \approx \ell_0(n)$ across $\Omega_P$ and project its vertices radially to $S^2$. No global topological sewing across Voronoi boundaries is needed because the global convex hull contains the interior of every patch cone automatically. Inside each patch, gnomonic metric distortion increases the required vertex density by a factor $1 + O(d^2)$; along each patch boundary, convexity and the inradius bound enclose the $O(s)$-collar of $\Omega_P$ inside the homothety $(1 + O(s/d))\Omega_P$, multiplying planar area by $(1 + O(s/d))^2 = 1 + O(s/d)$. Balancing $d^2 = s/d \asymp d^{-1} n^{-1/2}$ selects $d = n^{-1/6}$, giving relative density overhead $O(n^{-1/3})$ and hence $\Delta(T_n) \le C_{\mathrm{FT}}/n + O(n^{-4/3})$. Notice that the Voronoi decomposition has total seam length $\Theta(d^{-1}) = \Theta(n^{1/6})$, matching the macroscopic angular-mismatch scale across adjacent flat patches.
+\item \textbf{Curvature-forced defect lower bound.} Suppose conversely that a maximizer $S_n$ has only $K = D(G(S_n)) \le c_0 n^{1/6}$ non-hexagonal vertices, and put $K' = \max(1, K) \ge 12$. Because $G(S_n)$ has uniformly bounded maximum degree $\Delta_{\max}$ (established through the Delone regularity of maximizers), taking graph-distance balls of radius $3R$ around all $K$ defects and greedily packing $K'$ disjoint $6$-regular balls of radius $R \asymp \sqrt{n / K'}$ extracts $K'$ pairwise edge-disjoint hexagonal patches of radius $R$. Within each patch, every interior vertex has valence $6$, so the oriented rotation system develops the patch onto $H_R$, and the spherical geometry plus an elementary polygonal Jordan curve argument proves injectivity and outward orientation preservation. Applying Theorem 1.4 with $s = \ell_0(n) \asymp n^{-1/2}$ and $M = O(1)$ (from the Delone upper edge bound) gives strain $\Omega(R^6 n^{-2}) = \Omega(n / (K')^3)$ on \emph{each} of the $K'$ patches, hence total edge strain $\Omega(n / (K')^2)$ across $G(S_n)$. Plugging this into the coercive inequality \eqref{eq:7} yields the excess volume deficit $\Omega(1 / (n (K')^2))$ of \eqref{eq:11}. Confronting \eqref{eq:11} with the upper bound \eqref{eq:6} forces
+\end{enumerate}
+\begin{equation}\label{eq:12}
+\frac{c_{\mathrm{el}}}{n (K')^2} \le \frac{C_{\mathrm{up}}}{n^{4/3}} + \frac{C_{\mathrm{rem}}}{n^2} \implies K' \ge c\, n^{1/6}.
+\end{equation}
+
+In particular, when $K = 12$ (a medial triangulation), a single defect-free region of radius $R \asymp n^{1/2}$ already suffers an $\Omega(1/n)$ second-order penalty, of the \emph{same} order as $C_{\mathrm{FT}}/n$ itself (with a smaller constant), reflecting the macroscopic Gaussian curvature of a spherical cap of radius $\Theta(1)$, whereas the two-scale construction pays only $O(n^{-4/3})$. Finally, Euler's identity $\sum_{u \in V(G(S_n))} (6 - \deg(u)) = 12$ together with the uniform degree bound $\deg(u) \le \Delta_{\max}$ links the two defect signs by
+\begin{equation*}
+D_-(G) + D_+(G) = D(G), \qquad D_+(G) \le 3 D_-(G), \qquad D_-(G) \le 12 + (\Delta_{\max} - 6) D_+(G),
+\end{equation*}
+
+converting $D(G(S_n)) \ge c\, n^{1/6}$ immediately into the simultaneous lower bounds $D_-(G(S_n)) \ge c_- n^{1/6}$ and $D_+(G(S_n)) \ge c_+ n^{1/6}$.
+
+One technical challenge deserves special emphasis: proving Theorem 1.4 \emph{without} assuming small edge strains (or smooth $W^{1,2}$ convergence). A maximizer satisfies the global $L^2$ strain bound \eqref{eq:8} and the uniform Delone bound $c_{\mathrm{del}} \ell_0(n) \le \|u - v\| \le C_{\mathrm{del}} \ell_0(n)$, so on a patch of radius $R \asymp (n/K')^{1/2}$ most edges have tiny strain while an exceptional subset of edges may have strain of order $1$. Section 5 handles both regimes directly by extending the discrete map $p : H_R \to S^2$ after stereographic projection to a piecewise-affine map $F : \Omega_R \to \mathbb{C}$, relating its pointwise Wirtinger anti-holomorphic derivative $\partial_{\bar{z}} F$ and conformal-factor distortion $(1 + |F|^2)^{-1}|\partial_z F| - 1/2$ algebraically to the three edge strains of each lattice triangle (in both small-strain and large-strain regimes), projecting $F$ onto holomorphic functions on a disk through polar Fourier series on $\mathbb{R}/2\pi\mathbb{Z}$ and a two-dimensional Poincar\'e inequality, and proving a universal conformal-factor oscillation lower bound for \emph{all} holomorphic functions on a disk that arises from the impossibility of solving $\Delta \log \rho = -4 \rho^2$ with constant $\rho = 1/2$.
+
+The remainder of the paper is organized as follows. Section 2 establishes the rotation-system model, proves Theorem 1.2 through a single palindromic pitch-6 helical triangulation covering $n = 12$ and all $n \ge 14$, and tabulates A339546 for $n \le 27$. Section 3 proves the two-scale $O(n^{-4/3})$ upper bound (Theorem 1.3(1)). Section 4 develops simpliciality, 3-connectivity, the Finsler--Hadwiger quadratic facet inequality, the all-edge coercive bound (Theorem 1.3(2)), and uniform Delone and degree regularity for maximizers. Section 5 proves the nonlinear discrete Gauss Theorema Egregium (Theorem 1.4). Section 6 establishes defect-free hexagonal patch extraction through the polygonal Jordan curve theorem and proves Theorems 1.5 and 1.1. Section 7 maps all formal definitions and theorems to their verified declarations in \texttt{OeisA339546.lean}.
+
+\section{Extremal Minimum Valence and Medial Triangulations}\label{sec:2}
+
+\subsection{Genus-0 triangular rotation systems}\label{subsec:2.1}
+
+Let $G = (V, E)$ be a finite simple graph on $n = |V|$ vertices, with vertex valence $\deg_G(u) = |\{v \in V : u \sim v\}|$. The graph $G$ is \emph{(vertex) 3-connected} if $n \ge 4$ and for every subset $R \subset V$ with $|R| \le 2$, the induced subgraph $G - R$ is connected. A \emph{3-connected planar triangulation} is represented combinatorially as a 3-connected finite simple graph $G$ admitting an oriented triangular rotation system $\nu : \vec{E}(G) \to V$ on its set of directed edges $\vec{E}(G) = \{(u, v) \in V^2 : u \sim v\}$ with the following three properties:
+\begin{enumerate}
+\item \textbf{Triangular facial cycles:} for every $(u, v) \in \vec{E}(G)$, putting $w = \nu(u, v)$, one has $(v, w) \in \vec{E}(G)$, $(w, u) \in \vec{E}(G)$, $\nu(v, w) = u$, and $\nu(w, u) = v$.
+\item \textbf{Transitive local vertex rotations:} for every $u \in V$, the local successor map $\sigma_u : N_G(u) \to N_G(u)$ defined by $\sigma_u(a) = \nu(a, u)$ acts transitively on the neighborhood $N_G(u)$ (and therefore as a single cyclic permutation, since $N_G(u)$ is finite and $\sigma_u$ is injective by property 1, with inverse $\sigma_u^{-1}(b) = \nu(u, b)$).
+\item \textbf{Genus-0 Euler relation:} $\sum_{u \in V} \deg_G(u) + 12 = 6n$.
+\end{enumerate}
+
+\begin{remark}[Equivalence with topological 3-connected planar triangulations]\label{thm:2.1}
+This presentation coincides with the standard topological definition of a 3-connected simple planar triangulation; see Mohar and Thomassen [16, Chapter 3] and Brinkmann and McKay \cite{ref5}. Indeed, given $\nu$, the glueing of one oriented 2-simplex along each 3-cycle orbit $\{(u, v), (v, w), (w, u)\}$ of $(u, v) \mapsto (v, \nu(u, v))$ produces a closed connected oriented combinatorial 2-manifold (since every undirected edge appears in two opposite directed edges and the link of every vertex $u$ is the single cycle generated by $\sigma_u$, while $G$ is connected with $\deg_G(u) \ge 3$). Letting $|E| = \frac{1}{2}\sum_{u \in V} \deg_G(u)$ and $|F| = \frac{1}{3}|\vec{E}(G)| = \frac{2}{3}|E|$, condition 3 gives $|E| = 3n - 6$, $|F| = 2n - 4$, and Euler characteristic $|V| - |E| + |F| = 2$, so the underlying surface is the 2-sphere $S^2$. Conversely, any 3-connected simple planar triangulation has a topologically unique embedding in $S^2$ up to homeomorphism by Whitney's theorem \cite{ref16}, all faces are bounded by 3-cycles, the clockwise cyclic ordering of incident edges at each vertex defines $\nu$ satisfying conditions 1 and 2, and Euler's formula gives condition 3. Note also that by Steinitz's theorem every 3-connected planar triangulation is the 1-skeleton of a simplicial convex 3-polytope, and in OEIS A339546 \cite{ref19} the comparison class in the definition of $\mathrm{HasExtremalMinValence}$ is the full class of $n$-vertex 3-connected planar triangulations (not restricted to those inscribable in $S^2$).
+\end{remark}
+
+Every 3-connected graph $G$ satisfies $\deg_G(u) \ge 3$ for all $u \in V$: otherwise $|N_G(u)| \le 2$, and since $|V| \ge 4$ there exists $v \in V \setminus (\{u\} \cup N_G(u))$, which is disconnected from $u$ in $G - N_G(u)$.
+
+\begin{lemma}[Euler minimum-valence bound]\label{thm:2.2}
+Let $G = (V, E)$ be a 3-connected planar triangulation on $n$ vertices. Then $\delta(G) \le 5$. Moreover, if $\delta(G) = 5$, then $\mu(G) \ge 12$, with $\mu(G) = 12$ if and only if $\deg_G(u) \in \{5, 6\}$ for every $u \in V$.
+\end{lemma}
+
+\begin{proof}
+If $\delta(G) \ge 6$, then $\sum_{u \in V} \deg_G(u) \ge 6n$, contradicting $\sum_{u \in V} \deg_G(u) + 12 = 6n$. Suppose $\delta(G) = 5$, and partition $V$ into $A = \{u \in V : \deg_G(u) = 5\}$ and $B = V \setminus A$, so $\mu(G) = |A|$, $|A| + |B| = n$, and $\deg_G(u) \ge 6$ for all $u \in B$. Then
+\begin{equation*}
+6(|A| + |B|) - 12 = \sum_{u \in A} \deg_G(u) + \sum_{u \in B} \deg_G(u) = 5|A| + \sum_{u \in B} \deg_G(u) \ge 5|A| + 6|B|,
+\end{equation*}
+
+whence $|A| \ge 12$, with equality if and only if $\sum_{u \in B} (\deg_G(u) - 6) = 0$, that is, $\deg_G(u) = 6$ for every $u \in B$.
+\end{proof}
+
+In the formalization, mediality of a 3-connected planar triangulation $G$ on $n \ge 4$ vertices is written in integer arithmetic as
+\begin{equation}\label{eq:13}
+\left\lfloor \frac{6n - 12}{n} \right\rfloor \le \deg_G(u) \le \left\lfloor \frac{6n - 13}{n} \right\rfloor + 1 \qquad (\forall u \in V),
+\end{equation}
+
+which equals the interval $[\lfloor 6 - 12/n \rfloor, \lceil 6 - 12/n \rceil]$ for every $n \ge 4$. When $n = 12$, both bounds equal $5$, which is equivalent (through $\sum_u \deg_G(u) = 60$) to $\deg_G(u) \in \{5, 6\}$ for all $u$. When $n \ge 14$, one has $5n \le 6n - 13 < 6n - 12 < 6n$, so \eqref{eq:13} states literally that $\deg_G(u) \in \{5, 6\}$ for all $u$. (When $n = 13$, \eqref{eq:13} is also $\{5, 6\}$, and it is a classical fact \cite{ref2,ref5} that no 3-connected planar triangulation has valence sequence $5^{12} 6^1$, whereas $n = 11$ has no medial triangulation of type $4^1 5^{10}$; see Table 2.)
+
+\subsection{Explicit medial triangulations for $n = 12$ and all $n \ge 14$}\label{subsec:2.2}
+
+To obtain a self-contained proof of Theorem 1.2, suppose that for a given $n \ge 4$ a list $L(u)$ is specified of vertices in $\{0, \dots, n - 1\}$ for each $u < n$ such that: (i) $|L(u)| \in \{5, 6\}$, (ii) $L(u)$ has no duplicate entries and $u \notin L(u)$, (iii) whenever $(a, b)$ is a cyclically consecutive pair in $L(u)$, the pair $(u, a)$ is cyclically consecutive in $L(b)$, (iv) $\sum_{u = 0}^{n - 1} |L(u)| + 12 = 6n$, and (v) after deleting any set $R$ of at most $2$ vertices, the graph $u \sim v \iff v \in L(u)$ remains connected. Applying (iii) twice shows that if $(v, w)$ is cyclically consecutive in $L(u)$, then $(u, v)$ is consecutive in $L(w)$ and $(w, u)$ is consecutive in $L(v)$, giving symmetry of adjacency and a unique successor $\nu(u, v) = w$ (where $(u, w)$ is consecutive in $L(v)$) satisfying property 1; cyclic advancement along $L(u)$ gives property 2 because $\nu(a, u)$ advances $a$ by one cyclic position in $L(u)$; and $\deg_G(u) = |L(u)| \in \{5, 6\}$ by (i)--(ii).
+
+\begin{proposition}[Existence of medial triangulations]\label{thm:2.3}
+For $n = 12$ and for every integer $n \ge 14$, there exists a medial 3-connected planar triangulation $H_n$ on $n$ vertices satisfying $\delta(H_n) = 5$ and $\mu(H_n) = 12$.
+\end{proposition}
+
+\begin{proof}
+A single orientation-preserving palindromic pitch-$6$ helical triangulation covers $n = 12$ and all $n \ge 14$ simultaneously without residue-class branching (compare Brinkmann and McKay \cite{ref5}). On vertex set $\{0, 1, \dots, n - 1\}$, define the left-cap rotation lists $L_0(n, u)$ for $0 \le u \le 6$ by
+\begin{equation*}
+\begin{aligned}
+L_0(n, 0) &= [1, 5, 4, 3, 2], & L_0(n, 1) &= [0, 2, 7, 6, 5], \\
+L_0(n, u) &= [0, u + 1, u + 6, u + 5, u - 1] \quad (2 \le u \le 4), & L_0(n, 6) &= [1, 7, 12, 11, 5],
+\end{aligned}
+\end{equation*}
+
+with $L_0(12, 5) = [0, 1, 6, 10, 4]$ and $L_0(n, 5) = [0, 1, 6, 11, 10, 4]$ for $n \ge 14$. Letting $c = 6$ if $n = 12$ and $c = 7$ if $n \ge 14$ (so $2c \le n$ in all cases), define
+\begin{equation*}
+L(n, u) = \begin{cases}
+L_0(n, u) & \text{if } u < c, \\
+[n - 1 - x : x \in L_0(n, n - 1 - u)] & \text{if } n - 1 - u < c, \\
+[u - 6, u - 5, u + 1, u + 6, u + 5, u - 1] & \text{otherwise.}
+\end{cases}
+\end{equation*}
+
+Geometrically, for every $n \ge 14$ (putting $m = n - 1$), this is the oriented triangulation formed by the helical strip of triangles $(u, u + 1, u + 6)$ and $(u, u + 6, u + 5)$ for $1 \le u \le m - 7$, sealed at the left end by the six triangles $(0, 2, 1)$, $(0, 3, 2)$, $(0, 4, 3)$, $(0, 5, 4)$, $(0, 1, 5)$, $(1, 6, 5)$ (obtained from a degree-$6$ hub over the $6$-cycle $(1, 2, 3, 4, 5, 6)$ by flipping the single edge $\{0, 6\}$ to $\{1, 5\}$ so vertex $1$ rises from valence $4$ to $5$ and vertex $6$ drops from $7$ to $5$) and at the right end by their images $(m - a, m - b, m - c)$ under the orientation-preserving involution $\iota(x) = m - x$; for $n = 12$, it gives the regular icosahedron.
+
+Up to cyclic shift (identical on both caps and rotated by $3$ positions in the helical interior, hence preserving cyclic order and every cyclically consecutive pair), $L(n, m - u)$ equals $[m - x : x \in L(n, u)]$ for all $u < n$, which cuts all verifications to the half-range $2u < n$. Every list has length $5$ or $6$, distinct entries in $\{0, \dots, n - 1\}$, and $u \notin L(n, u)$ (note $12 < n$ whenever $u = 6$ and $n \ge 14$). The twelve degree-$5$ vertices are all of $\{0, \dots, 11\}$ when $n = 12$, and the twelve distinct vertices $\{0, 1, 2, 3, 4, 6, n - 7, n - 5, n - 4, n - 3, n - 2, n - 1\}$ when $n \ge 14$, giving $\sum_{u = 0}^{n - 1} |L(n, u)| + 12 = 6n$. Facial closure (iii) holds on the helical interior because consecutive pairs of $[u - 6, u - 5, u + 1, u + 6, u + 5, u - 1]$ cycle the oriented triangles $(u, u + 1, u + 6)$ and $(u, u + 6, u + 5)$, and holds on the finite cap transitions by direct inspection (using $\iota$-symmetry for $2u \ge n$).
+
+For 3-connectivity, let $|R| \le 2$ and pick a root $r_0 \in \{1, 2, 3\} \setminus R$ by pigeonhole. The induced subgraph on $\{0, 1, 2, 3, 4, 5\}$ is the $5$-wheel with hub $0$ and rim $(1, 2, 3, 4, 5)$, so $\{0, \dots, 5\} \setminus R$ is connected (through $0$ if $0 \notin R$, or along the surviving arc of the $5$-cycle if $0 \in R$, since $|R \cap \{1, \dots, 5\}| \le 1$). Every $k \notin R$ now connects to $r_0$ by strong induction on $k$: the base range $k \le 5$ is already handled; for $k = 6$, vertex $6$ is adjacent to $1, 5, 7$ (for both $n = 12$ and $n \ge 14$), so if $1 \notin R$ or $5 \notin R$ one edge suffices, while if $R = \{1, 5\}$ then $2, 7 \notin R$ and the two-edge path $6 - 7 - 2$ reaches $r_0$; finally, every $k \ge 7$ has three distinct strictly smaller neighbors in $L(n, k)$ (namely $k - 6, k - 5, k - 1$ for $7 \le k < n - 1$, and $k - 3, k - 2, k - 1$ for $k = n - 1$), at least one of which lies outside $R$ and connects to $r_0$ by the induction hypothesis. Thus $H_n$ is a medial 3-connected planar triangulation with $\delta(H_n) = 5$ and $\mu(H_n) = 12$ by Lemma 2.2.
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.2]
+Combine Lemma 2.2 and Proposition 2.3. Let $n = |V| \in \{12\} \cup [14, \infty)$ and fix $H_n$ from Proposition 2.3. If $G$ satisfies $\mathrm{HasExtremalMinValence}$, testing against $H_n$ gives $5 = \delta(H_n) \le \delta(G) \le 5$, so $\delta(G) = 5$, and then $12 \le \mu(G) \le \mu(H_n) = 12$, so $\mu(G) = 12$ and every vertex has valence $5$ or $6$ by Lemma 2.2, meaning $G$ is medial. Conversely, if $G$ is medial, every vertex has valence $5$ or $6$, so Lemma 2.2 gives $\delta(G) = 5$ and $\mu(G) = 12$; for any $n$-vertex 3-connected planar triangulation $H$, Lemma 2.2 yields $\delta(H) \le 5 = \delta(G)$ and, if $\delta(H) = 5$, $\mu(H) \ge 12 = \mu(G)$.
+\end{proof}
+
+For completeness and context, Table 2 lists all $24$ terms $a(4), \dots, a(27)$ recorded in OEIS A339546 \cite{ref19} (enumerated through Brinkmann and McKay's \texttt{plantri} \cite{ref5}), showing the extremal $(\delta, \mu)$ and the unique non-medial exceptions $n = 11$ (where every triangulation has $\delta \le 4$ and the minimum multiplicity is $\mu = 2$, realized by valence type $4^2 5^8 6^1$) and $n = 13$ (where no $5^{12} 6^1$ triangulation exists and the unique extremal graph has type $4^1 5^{10} 6^2$).
+\begin{table}[htbp]
+\centering
+\caption{The initial values $a(4), \dots, a(27)$ of OEIS A339546 \cite{ref19}; for $n = 12$ and all $n \ge 14$, A339546 counts the fullerene-dual medial triangulations of valence type $5^{12} 6^{n - 12}$.}\label{tab:2}
+\small
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{@{}rllrrllr@{}}
+\toprule
+$n$ & $(\delta, \mu)$ & Extremal type & $a(n)$ & $n$ & $(\delta, \mu)$ & Extremal type & $a(n)$ \\
+\midrule
+4 & $(3, 4)$ & $3^4$ & 1 & 16 & $(5, 12)$ & $5^{12} 6^4$ & 2 \\
+5 & $(3, 2)$ & $3^2 4^3$ & 1 & 17 & $(5, 12)$ & $5^{12} 6^5$ & 3 \\
+6 & $(4, 6)$ & $4^6$ & 1 & 18 & $(5, 12)$ & $5^{12} 6^6$ & 6 \\
+7 & $(4, 5)$ & $4^5 5^2$ & 1 & 19 & $(5, 12)$ & $5^{12} 6^7$ & 6 \\
+8 & $(4, 4)$ & $4^4 5^4$ & 1 & 20 & $(5, 12)$ & $5^{12} 6^8$ & 15 \\
+9 & $(4, 3)$ & $4^3 5^6$ & 1 & 21 & $(5, 12)$ & $5^{12} 6^9$ & 17 \\
+10 & $(4, 2)$ & $4^2 5^8$ & 1 & 22 & $(5, 12)$ & $5^{12} 6^{10}$ & 40 \\
+11 & $(4, 2)$ & $4^2 5^8 6^1$ & 1 & 23 & $(5, 12)$ & $5^{12} 6^{11}$ & 45 \\
+12 & $(5, 12)$ & $5^{12}$ & 1 & 24 & $(5, 12)$ & $5^{12} 6^{12}$ & 89 \\
+13 & $(4, 1)$ & $4^1 5^{10} 6^2$ & 1 & 25 & $(5, 12)$ & $5^{12} 6^{13}$ & 116 \\
+14 & $(5, 12)$ & $5^{12} 6^2$ & 1 & 26 & $(5, 12)$ & $5^{12} 6^{14}$ & 199 \\
+15 & $(5, 12)$ & $5^{12} 6^3$ & 1 & 27 & $(5, 12)$ & $5^{12} 6^{15}$ & 271 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Seam-Free Two-Scale Voronoi--Delone Upper Bound}\label{sec:3}
+
+This section establishes Theorem 1.3(1). The construction avoids global triangulation surgery altogether by comparing radial cones over flat equilateral triangles in local tangent planes.
+
+\subsection{Gnomonic cone Jacobian and the exact barycentric triangle integral}\label{subsec:3.1}
+
+Fix an orthonormal frame $(e_1, e_2, p_0)$ in $\mathbb{R}^3$ and define the unit-sphere gnomonic lift $\Lambda : \mathbb{R}^2 \to S^2$ and radial gnomonic cone map $\Phi : \mathbb{R}^2 \times (0, \infty) \to \mathbb{R}^3$ by
+\begin{equation}\label{eq:14}
+\Lambda(w_1, w_2) = \frac{w_1 e_1 + w_2 e_2 + p_0}{\sqrt{1 + w_1^2 + w_2^2}}, \qquad \Phi(w_1, w_2, t) = t\,\Lambda(w_1, w_2).
+\end{equation}
+
+\begin{lemma}[Gnomonic cone volume formula]\label{thm:3.1}
+The map $\Phi$ is smooth and injective on $\mathbb{R}^2 \times (0, \infty)$ with Jacobian determinant $\det D\Phi(w_1, w_2, t) = t^2 (1 + w_1^2 + w_2^2)^{-3/2}$. Consequently, for every measurable set $U \subset \mathbb{R}^2$ and all measurable functions $a, b : \mathbb{R}^2 \to \mathbb{R}$ with $0 \le a(w) \le b(w)$ on $U$,
+\begin{equation}\label{eq:15}
+\mathrm{vol}_3(\{\Phi(w, t) : w \in U,\ a(w) < t < b(w)\}) = \int_U \frac{b(w)^3 - a(w)^3}{3\,(1 + w_1^2 + w_2^2)^{3/2}}\,dw_1\,dw_2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Orthogonal invariance reduces to the standard basis. Writing $r = \sqrt{1 + w_1^2 + w_2^2}$ and $s = r^{-1}$, direct differentiation yields
+\begin{equation*}
+D\Phi(w_1, w_2, t) = \begin{pmatrix} t(1 + w_2^2)s^3 & -t w_1 w_2 s^3 & w_1 s \\ -t w_1 w_2 s^3 & t(1 + w_1^2)s^3 & w_2 s \\ -t w_1 s^3 & -t w_2 s^3 & s \end{pmatrix},
+\end{equation*}
+
+whose $3 \times 3$ determinant simplifies algebraically to $t^2 s^3 (s^2 r^2)^2 = t^2 s^3 > 0$. If $\Phi(w, t) = \Phi(w', t')$ with $t, t' > 0$, comparing third coordinates gives $t s = t' s' > 0$, then first and second coordinates give $w = w'$, hence $s = s'$ and $t = t'$. Change of variables and Tonelli's theorem with $\int_{a(w)}^{b(w)} t^2\,dt = (b(w)^3 - a(w)^3)/3$ yield \eqref{eq:15}.
+\end{proof}
+
+Next consider any three points $w_0, w_1, w_2 \in \mathbb{R}^2$ and barycentric coordinates $u_0, u_1, u_2 \ge 0$ with $u_0 + u_1 + u_2 = 1$, putting $w = u_0 w_0 + u_1 w_1 + u_2 w_2$ and $r_i = \sqrt{1 + \|w_i\|^2}$, $r_w = \sqrt{1 + \|w\|^2}$. Eliminating $u_2 = 1 - u_0 - u_1$ gives the exact polarization identity
+\begin{equation}\label{eq:16}
+\sum_{i = 0}^2 u_i \|w_i\|^2 - \|w\|^2 = u_0 u_1 \|w_0 - w_1\|^2 + u_1 u_2 \|w_1 - w_2\|^2 + u_2 u_0 \|w_2 - w_0\|^2.
+\end{equation}
+
+\begin{lemma}[Pointwise radial containment and single-triangle deficit]\label{thm:3.2}
+Let $w_0, w_1, w_2 \in \mathbb{R}^2$ form an equilateral triangle $\tau$ of side length $s > 0$. Assume $\Lambda(w_0), \Lambda(w_1), \Lambda(w_2) \in T$ and $0 \in \mathrm{conv}(T)$. Put $\sigma(u) = u_0 u_1 + u_1 u_2 + u_2 u_0$.
+\begin{enumerate}
+\item For every $w = \sum_{i = 0}^2 u_i w_i \in \tau$ and every $0 \le t \le (1 + \sigma(u) s^2 / 2)^{-1}$, one has $\Phi(w, t) \in \mathrm{conv}(T)$.
+\item For every measurable set $U \subset \mathbb{R}^2$, letting $\tau^\circ$ be the open triangle,
+\end{enumerate}
+\begin{equation}\label{eq:17}
+\mathrm{vol}_3(\Phi((U \cap \tau^\circ) \times (0, 1)) \setminus \mathrm{conv}(T)) \le \frac{s^2}{8}\,\mathrm{area}(\tau) = \frac{s^2}{8} \cdot \frac{\sqrt{3}}{4} s^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $S = \sum_{i = 0}^2 u_i r_i > 0$. Since $\lambda_i = u_i r_i / S \ge 0$ sum to $1$, the convex combination $\sum_{i = 0}^2 \lambda_i \Lambda(w_i) = S^{-1}(w_1 e_1 + w_2 e_2 + p_0)$ belongs to $\mathrm{conv}(T)$. Using the concavity bound $r_i \le r_w + (r_i^2 - r_w^2)/(2 r_w)$ (from $(r_i - r_w)^2 \ge 0$), identity \eqref{eq:16} with $\|w_i - w_j\|^2 = s^2$, and $r_w \ge 1$ gives
+\begin{equation*}
+S \le r_w + \frac{\sigma(u) s^2}{2 r_w} \le r_w\left(1 + \frac{\sigma(u) s^2}{2}\right).
+\end{equation*}
+
+Hence $t r_w^{-1} \le S^{-1}$, so $\Phi(w, t) = (t r_w^{-1} S) \cdot S^{-1}(w_1 e_1 + w_2 e_2 + p_0)$ is a convex combination of $0$ and a point of $\mathrm{conv}(T)$, proving part 1.
+
+For part 2, set $a(w) = (1 + \sigma(u(w)) s^2 / 2)^{-1}$ on $\tau^\circ$. By part 1 and Lemma 3.1, the deficit over $U \cap \tau^\circ$ is at most
+\begin{equation*}
+\int_{\tau^\circ} \frac{1 - (1 + \delta)^{-3}}{3\,(1 + \|w\|^2)^{3/2}}\,dw \le \int_{\tau^\circ} \delta\,dw = \frac{s^2}{2} \int_{\tau^\circ} \sigma(u(w))\,dw,
+\end{equation*}
+
+where $\delta = \sigma(u(w)) s^2 / 2 \ge 0$ satisfies $1 - (1 + \delta)^{-3} \le 3\delta$ because $1 - (1 - 3\delta)(1 + \delta)^3 = \delta^2(6 + 8\delta + 3\delta^2) \ge 0$, while $(1 + \|w\|^2)^{-3/2} \le 1$. Mapping the standard triangle $\tau_0 = \{(x, y) : x > 0,\, y > 0,\, x + y < 1\}$ (or its reflection $(1 - x, 1 - y)$ for upward lattice triangles) onto $\tau^\circ$ through the $A_2$ linear map $L_s(x, y) = (s(x + y/2), s(\sqrt{3}/2)y)$ of determinant $(\sqrt{3}/2) s^2$ yields
+\begin{equation*}
+\int_{\tau_0} \bigl((1 - x - y)x + xy + y(1 - x - y)\bigr)\,dx\,dy = \int_0^1 \left(\frac{(1 - x)^3}{6} + x(1 - x)^2\right)dx = \frac{1}{8},
+\end{equation*}
+
+and $\frac{s^2}{2} \cdot \frac{\sqrt{3}}{2} s^2 \cdot \frac{1}{8} = \frac{s^2}{8} \cdot \frac{\sqrt{3}}{4} s^2$.
+\end{proof}
+
+\subsection{Two-scale spherical Voronoi--Delone assembly}\label{subsec:3.2}
+
+\begin{proof}[Proof of Theorem 1.3(1)]
+Set $K_0 = 10^5$, $N_0 = 10^{24}$, and $C_{\mathrm{up}} = \max(100 K_0, 6 N_0^{4/3})$. For $4 \le n < N_0$, any $n$ distinct points on the equator of $S^2$ (for instance $((1 - m^2)/(1 + m^2), 2m/(1 + m^2), 0)$ for $0 \le m < n$) satisfy $\Delta(T_n) \le 4\pi/3 < 6 \le C_{\mathrm{up}} / n^{4/3}$.
+
+Assume now $n \ge N_0$, so $n^{1/6} \ge 10^4$ and $n^{1/3} \ge 10^8$. Choose the mesoscopic patch scale $d$, the microscopic equilateral spacing $s$, and the collar dilation parameter $\eta$ by
+\begin{equation}\label{eq:18}
+d = n^{-1/6} \le \frac{1}{40}, \qquad s = \ell_0(n)\sqrt{1 + K_0 n^{-1/3}}, \qquad \eta = 64\,\frac{s}{d}.
+\end{equation}
+
+Since $s \le 6 n^{-1/2}$ and $d^{-1} = n^{1/6}$, one has $s / d \le 6 n^{-1/3}$ and $\eta \le 800 n^{-1/3}$. By compactness of $S^2$, extract a finite open cover of $S^2$ by radius-$d$ balls centered on $S^2$, and choose a maximum-cardinality subset $F$ of those centers that is $d$-separated ($\|P - Q\| \ge d$ for all distinct $P, Q \in F$). By maximality and the triangle inequality, $F$ is nonempty and forms a $2d$-net on $S^2$ (in particular a $3d$-net with $\|P - Q\| \ge d/4$).
+
+For each $P \in F$, complete $p_0(P) = P$ to an orthonormal frame $(e_1(P), e_2(P), p_0(P))$ and define the open tangential Voronoi polygon
+\begin{equation*}
+\Omega_P = \bigl\{w \in \mathbb{R}^2 : \forall Q \in F \setminus \{P\},\ \langle w_1 e_1(P) + w_2 e_2(P) + p_0(P),\, Q - P \rangle < 0\bigr\},
+\end{equation*}
+
+together with its open radial cone $\mathcal{C}_P = \Phi_P(\Omega_P \times (0, 1)) \subset B^3$. As a finite intersection of open affine half-planes, $\Omega_P$ is open and convex. The cones $\mathcal{C}_P$ ($P \in F$) are immediately pairwise disjoint (since $\langle x, Q - P \rangle < 0$ and $\langle x, P - Q \rangle < 0$ are incompatible) and cover $B^3$ up to $\{0\}$ and the finite union of bisector hyperplanes $(P - Q)^\perp$ ($P \ne Q$), which has three-dimensional measure zero (for any $x \in B^3 \setminus \{0\}$ outside all bisectors, the unique maximizer $P \in F$ of $\langle x, P \rangle$ satisfies $\langle x, P \rangle > 0$ through the $3d$-net property and places $x$ in $\mathcal{C}_P$).
+
+Furthermore, $\Omega_P$ enjoys matching inner and outer Euclidean disk bounds: if $\|w\| \le d/16$, then $z = \Lambda_P(w) \in S^2$ satisfies $\langle z, P \rangle = (1 + \|w\|^2)^{-1/2} \ge 1 - \|w\|^2 / 2$, so $\|z - P\| \le d/16 < d/4 - d/16 \le \|z - Q\|$ for every $Q \ne P$, giving $\langle z, Q - P \rangle < 0$ and $w \in \Omega_P$; conversely, if $w \in \Omega_P$, choosing $Q \in F$ with $\|\Lambda_P(w) - Q\| \le 3d$ yields $(1 + \|w\|^2)^{-1/2} = \langle \Lambda_P(w), P \rangle \ge \langle \Lambda_P(w), Q \rangle \ge 1 - \frac{9}{2} d^2$, whence $\|w\|^2 \le 36 d^2$. Because $(1 + 72 d^2)^2 - (1 + 36 d^2)^3 = 36 d^2(1 + 36 d^2 - 1296 d^4) \ge 0$ for $d \le 1/40$, Lemma 3.1 gives $(1 + \|w\|^2)^{3/2} \le 1 + 72 d^2$ on $\Omega_P$ and therefore
+\begin{equation}\label{eq:19}
+\mathrm{area}(\Omega_P) \le 3(1 + 72 d^2)\,\mathrm{vol}_3(\mathcal{C}_P).
+\end{equation}
+
+Now form the $4s$-thickening $\Omega_P^{(4s)} = \{w \in \mathbb{R}^2 : \exists w_0 \in \Omega_P,\ \|w - w_0\| \le 4s\}$. If $w_0 \in \Omega_P$ and $\|w - w_0\| \le 4s$, then $u = \eta^{-1}(w - w_0)$ satisfies $\|u\| \le 4s / (64 s / d) = d/16$, so $u \in \Omega_P$; by convexity of $\Omega_P$, $(1 + \eta)^{-1} w_0 + \eta(1 + \eta)^{-1} u = (1 + \eta)^{-1} w \in \Omega_P$, which means $\Omega_P^{(4s)} \subseteq (1 + \eta)\Omega_P$. Planar scaling homogeneity and \eqref{eq:19} yield $\mathrm{area}(\Omega_P^{(4s)}) \le 3(1 + \eta)^2(1 + 72 d^2)\,\mathrm{vol}_3(\mathcal{C}_P)$, and summing over all $P \in F$ gives
+\begin{equation}\label{eq:20}
+\sum_{P \in F} \mathrm{area}(\Omega_P^{(4s)}) \le (1 + \eta)^2(1 + 72 d^2) \cdot 3\sum_{P \in F} \mathrm{vol}_3(\mathcal{C}_P) \le 4\pi + \frac{K_0 - 200}{n^{1/3}},
+\end{equation}
+
+since $3 \sum_P \mathrm{vol}_3(\mathcal{C}_P) \le 3 V_{\mathrm{ball}} = 4\pi$, $d^2 = n^{-1/3}$, and $(1 + \eta)^2(1 + 72 d^2) \le 1 + 5000 n^{-1/3}$ with $5000 \cdot 4\pi < K_0 - 200$.
+
+For each $P \in F$, let $\mathcal{T}_P$ be the set of $A_2$ lattice triangles $\tau = L_s(g + \tau_\pm)$ ($g \in \mathbb{Z}^2$) whose closure meets $\Omega_P$, and let $\mathcal{V}_P \subset \mathbb{Z}^2$ be the set of lattice vertices incident to $\mathcal{T}_P$. Every point of $\tau$ and every point of a unit fundamental cell $L_s(g + (0, 1)^2)$ for an incident vertex $g$ differs in each lattice coordinate by at most $2$ from any point of $\bar{\tau}$, hence lies within Euclidean distance $4s$ of $\bar{\tau} \cap \Omega_P$ and therefore belongs to $\Omega_P^{(4s)}$. By pairwise disjointness of unit cells (each of area $(\sqrt{3}/2)s^2$) and of lattice triangles (each of area $(\sqrt{3}/4)s^2$), $\mathcal{T}_P$ is finite and satisfies
+\begin{equation}\label{eq:21}
+|\mathcal{V}_P| \cdot \frac{\sqrt{3}}{2} s^2 \le \mathrm{area}(\Omega_P^{(4s)}), \qquad |\mathcal{T}_P| \cdot \frac{\sqrt{3}}{4} s^2 \le \mathrm{area}(\Omega_P^{(4s)}).
+\end{equation}
+
+Define $T_0 = \{\pm e_1^{\mathrm{std}}\} \cup \bigcup_{P \in F} \{\Lambda_P(L_s(g)) : g \in \mathcal{V}_P\} \subset S^2$. Then $0 = \frac{1}{2} e_1^{\mathrm{std}} + \frac{1}{2}(-e_1^{\mathrm{std}}) \in \mathrm{conv}(T_0)$, and since $(\sqrt{3}/2) s^2 = (4\pi / n)(1 + K_0 n^{-1/3})$, combining \eqref{eq:20} and \eqref{eq:21} yields
+\begin{equation*}
+|T_0| \cdot \frac{\sqrt{3}}{2} s^2 \le 2 \cdot \frac{\sqrt{3}}{2} s^2 + 4\pi + \frac{K_0 - 200}{n^{1/3}} \le 4\pi + \frac{K_0}{n^{1/3}} \le 4\pi\left(1 + \frac{K_0}{n^{1/3}}\right) = n \cdot \frac{\sqrt{3}}{2} s^2,
+\end{equation*}
+
+so $|T_0| \le n$. Adjoining $n - |T_0|$ arbitrary additional points of $S^2$ produces $T_n \in \mathcal{I}_n$ with $T_0 \subseteq T_n$ and $0 \in \mathrm{conv}(T_n)$. Because the 1-skeleton of the $A_2$ lattice has planar measure zero, Lemma 3.2(2), \eqref{eq:21}, and \eqref{eq:20} give
+\begin{align*}
+\Delta(T_n) &\le \sum_{P \in F} \sum_{\tau \in \mathcal{T}_P} \frac{s^2}{8} \cdot \frac{\sqrt{3}}{4} s^2 \le \frac{s^2}{8} \sum_{P \in F} \mathrm{area}(\Omega_P^{(4s)}) \le \frac{\pi}{\sqrt{3}\,n}\left(1 + \frac{K_0}{n^{1/3}}\right) \cdot 4\pi\left(1 + \frac{K_0}{n^{1/3}}\right) \\
+&= \frac{C_{\mathrm{FT}}}{n}\left(1 + \frac{K_0}{n^{1/3}}\right)^2,
+\end{align*}
+
+which is at most $C_{\mathrm{FT}}/n + 3 C_{\mathrm{FT}} K_0 / n^{4/3} \le C_{\mathrm{FT}}/n + C_{\mathrm{up}} / n^{4/3}$.
+\end{proof}
+
+\section{Simpliciality, Coercive Strain Lower Bound, and Delone Regularity}\label{sec:4}
+
+\subsection{Existence, simpliciality, and planar triangulation structure}\label{subsec:4.1}
+
+This subsection records the polytopal foundations established for every maximizer $S \in \mathcal{I}_n$ ($n \ge 4$).
+
+\begin{proposition}[Existence and 1-skeleton structure of maximizers]\label{thm:4.1}
+For every $n \ge 4$, there exists $S \in \mathcal{I}_n$ maximizing $V(S)$ over $\mathcal{I}_n$, and $V(S) > 0$. For every such maximizer $S$, the 1-skeleton $G(S)$ (whose edges are pairs $x \ne y$ in $S$ isolated by a closed supporting half-space $\langle u, z \rangle \le c$ with strict inequality for $z \in S \setminus \{x, y\}$) is a 3-connected planar triangulation on $S$. Moreover, $0$ lies strictly inside $\mathrm{conv}(S)$ (for large $n$ directly from $\Delta(S) < 2\pi/3$, the volume of a hemisphere, and in general every outward facet satisfies $\langle \nu_F, x \rangle = h_F$ with bounded ratio and decomposes $B^3$ into disjoint signed facet cones).
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Equip $(S^2)^n$ with the product topology; $(S^2)^n$ is compact, and the map $(x_1, \dots, x_n) \mapsto \mathrm{vol}_3(\mathrm{conv}\{x_1, \dots, x_n\})$ is continuous (bounding the symmetric difference of convex hulls under small vertex perturbations through uniform radial thickening once the hull has nonempty interior, and noting that degenerate configurations have volume $0$). Any regular tetrahedron (padded to $n$ points on $S^2$) achieves strictly positive volume, so a global maximizer $(x_1, \dots, x_n)$ exists and has $n$ distinct vertices: if two coordinates coincided, adding any point of $S^2$ outside a supporting plane of the remaining points would enclose a strictly positive tetrahedral cap beyond a facet.
+
+By finite Weyl--Minkowski intersection, $\mathrm{conv}(S) = \bigcap_{F \in \mathcal{F}(S)} \{z \in \mathbb{R}^3 : \langle \nu_F, z \rangle \le h_F\}$, where each facet $F$ is specified by a unique outward unit normal $\nu_F \in S^2$ and support height $h_F \in (-1, 1)$ for which $V(F) = \{x \in S : \langle \nu_F, x \rangle = h_F\}$ spans the affine plane $\Pi_F = \{\langle \nu_F, z \rangle = h_F\}$. Following Berman and Hanes \cite{ref2}, every facet is a triangle ($|V(F)| = 3$): if $|V(F)| \ge 4$, its vertices lie in strict cyclic order on the circle $\Pi_F \cap S^2$ of radius $\sqrt{1 - h_F^2}$; selecting a vertex $x \in V(F)$, triangulating every facet incident to $x$ from $x$ into a star fan around $x$, and observing that moving $x$ to the spherical cap apex $\nu_F \in S^2$ (which lies strictly beyond $\Pi_F$, since $h_F < 1$) decomposes $\mathrm{conv}((S \setminus \{x\}) \cup \{x'\})$ so that the sum of signed tetrahedral volumes with respect to the unique apex-gradient vector $g(x) = \frac{1}{6} \sum_j (a_j \times b_j)$ would allow a perturbation of $x$ on $S^2$ strictly increasing $V(S)$. (Specifically, if $|V(F)| \ge 4$, replacing $F$ by a triangulation in which $x$ has only two consecutive neighbors $y, z \in V(F)$ leaves the quadrilateral split open so even when $x$ is parallel to $g(x)$, tilting a diagonal or perturbing $x$ toward $\nu_F$ increases volume strictly.)
+
+Every facet edge $\{x, y\}$ lies in exactly two facets $F_1, F_2$ with opposite orientations (tilting $\nu_{F_1}$ slightly toward $\nu_{F_2}$ exposes $\{x, y\}$ strictly, and conversely every exposed edge lies on a pair of adjacent triangular facets). This defines $\nu(x, y) = w$, where $(x, y, w)$ is the unique positively oriented facet containing the directed edge $(x, y)$, immediately giving property 1; cyclic linkage of the facets containing $x$ around the plane orthogonal to $x$ gives property 2. Balinski's linear-programming shadow argument \cite{ref1} proves 3-connectivity: for any $|R| \le 2$, choose a nonzero linear functional $\varphi$ that is constant (say $0$) on $R$ (adding the constraint $\langle z, \cdot \rangle = 0$ if $|R| = 2$ and translating), and greedily step from any $u \in S \setminus R$ along exposed edges strictly increasing $\varphi$ until reaching a maximizer of $\varphi$ on $S$ (avoiding $R$ when $\max_S \varphi > 0$, or reversing to $-\varphi$ when $\min_S \varphi < 0$, which cannot both fail because $\mathrm{conv}(S)$ is 3-dimensional). Finally, projecting the disjoint open radial facet cones onto $S^2$ partitions $S^2$ (up to null arcs) into $F$ spherical triangles whose angle sum equals $2\pi n$ while each spherical triangle $T$ has $\mathrm{area}(T) = (\alpha + \beta + \gamma) - \pi$, summing to $4\pi = 2\pi n - \pi F$, so $F = 2n - 4$ and $\sum_{u \in S} \deg(u) = 3F = 6n - 12$.
+\end{proof}
+
+\subsection{The Finsler--Hadwiger quadratic facet bound and coercive volume deficit}\label{subsec:4.2}
+
+The analytic engine behind Theorem 1.3(2) is an exact-constant sharpening of Fejes T\'oth's facet deficit inequality that retains \emph{both} deviation of facet edge lengths from one another (shape strain) and deviation of facet circumradius from the equilateral target scale (size strain).
+
+Let $F = \mathrm{conv}\{x_1, x_2, x_3\}$ be a facet of $\mathrm{conv}(S)$ with outward unit normal $\nu_F$, support height $h_F = \langle \nu_F, x_i \rangle \in (0, 1)$ (which holds for every facet once $n$ is large enough that $0 \in \mathrm{int}(\mathrm{conv}(S))$), side lengths $a = \|x_2 - x_3\|$, $b = \|x_3 - x_1\|$, $c = \|x_1 - x_2\|$, planar area $A_F$, circumradius $\rho_F = \sqrt{1 - h_F^2} \in (0, 1)$, and open radial cone $\mathcal{C}_F = \{t z : z \in \mathrm{int}_{\Pi_F}(F),\ t > 0\} \cap B^3$. In the tangent-plane coordinates of $\Pi_F$ scaled by $h_F^{-1}$ (so $w = h_F^{-1}(z - h_F \nu_F)$ satisfies $\|w\| \le \rho_F / h_F$ and $\mathrm{area}(U_F) = h_F^{-2} A_F$), Lemma 3.1 gives the exact representation
+\begin{equation*}
+\mathrm{vol}_3(\mathcal{C}_F) = \frac{1}{3} \int_{U_F} (1 + \|w\|^2)^{-3/2}\,dw, \qquad \mathrm{vol}_3(\mathcal{C}_F \cap \mathrm{conv}(S)) = \frac{1}{3} h_F A_F,
+\end{equation*}
+
+so the exact radial cone deficit of facet $F$ is
+\begin{equation}\label{eq:22}
+\Delta_F = \mathrm{vol}_3(\mathcal{C}_F \setminus \mathrm{conv}(S)) = \frac{1}{3 h_F^2} \int_F \left[\left(1 + \frac{\|y\|^2}{h_F^2}\right)^{-3/2} - h_F^3\right] dy,
+\end{equation}
+
+where $y = z - h_F \nu_F \in \Pi_F - h_F \nu_F$ ranges over the planar triangle of area $A_F$ with vertices on the circle $\|y\| = \rho_F$, and $h_F = \sqrt{1 - \rho_F^2}$. Writing $u = \|y\|^2$ ($0 \le u \le \rho_F^2$), convexity and Taylor expansion of $u \mapsto (1 - \rho_F^2 + u)^{-3/2}$ give
+\begin{equation*}
+\Delta_F \ge \frac{1}{2} \int_F (\rho_F^2 - \|y\|^2)\,dy - O(\rho_F^4 A_F) = \frac{A_F}{24}(a^2 + b^2 + c^2) + \frac{A_F}{2}\left(\rho_F^2 - \frac{a^2 + b^2 + c^2}{9}\right) - O(\rho_F^4 A_F),
+\end{equation*}
+
+using the exact barycentric second-moment identity (from \eqref{eq:16} and $\int_{\tau_0} \sigma = 1/8$, or $\frac{1}{A_F}\int_F (\rho_F^2 - \|y\|^2)\,dy = \frac{1}{12}(a^2 + b^2 + c^2)$ when all three vertices satisfy $\|y_i\| = \rho_F$): in fact, by \eqref{eq:16},
+\begin{equation}\label{eq:23}
+\frac{1}{A_F} \int_F (\rho_F^2 - \|y\|^2)\,dy = (a^2 + b^2 + c^2) \cdot 2 \int_{\tau_0} u_0 u_1\,du_0\,du_1 = \frac{a^2 + b^2 + c^2}{12}.
+\end{equation}
+
+Now invoke the classical Finsler--Hadwiger inequality \cite{ref8} for every planar triangle:
+\begin{equation}\label{eq:24}
+a^2 + b^2 + c^2 \ge 4\sqrt{3}\,A_F + (a - b)^2 + (b - c)^2 + (c - a)^2.
+\end{equation}
+
+Substituting \eqref{eq:23} and \eqref{eq:24} into \eqref{eq:22} (and treating large facets $\rho_F \ge \rho_*$ directly by elementary lower bounds on the spherical cap deficit) gives, for a small universal constant $\kappa_1 > 0$,
+\begin{equation}\label{eq:25}
+\Delta_F \ge \frac{1}{2\sqrt{3}} A_F^2 + \kappa_1 A_F \bigl((a - b)^2 + (b - c)^2 + (c - a)^2\bigr) + O(\rho_F^4 A_F),
+\end{equation}
+
+while in fact keeping the exact gnomonic weight yields the clean lower bound relative to the ideal facet area $A_0 = 2\pi / (n - 2) = (\sqrt{3}/4)\ell_0(n)^2 (1 + 2/(n - 2))$: decomposing the planar area sum against the spherical surface area $4\pi = 3 \sum_F \mathrm{vol}_3(\mathcal{C}_F)$ and applying the Cauchy--Schwarz identity
+\begin{equation}\label{eq:26}
+\sum_{F \in \mathcal{F}(S)} A_F^2 = \frac{1}{2n - 4}\left(\sum_{F \in \mathcal{F}(S)} A_F\right)^2 + \sum_{F \in \mathcal{F}(S)} (A_F - \bar{A})^2,
+\end{equation}
+
+with $2n - 4$ facets and $\sum_F A_F = 4\pi - O(\sum_F \rho_F^2 A_F)$, the leading term recovers
+\begin{equation*}
+\frac{1}{2\sqrt{3}} \cdot \frac{(4\pi)^2}{2n} = \frac{4\pi^2}{\sqrt{3}\,n} = \frac{C_{\mathrm{FT}}}{n}
+\end{equation*}
+
+up to $-O(1/n^2)$. To see why the first correction $-\sum_F \rho_F^2 A_F$ cancels cleanly without spoiling $O(1/n^2)$, compare $\Delta_F$ directly against the spherical cone area $\omega_F = 3\,\mathrm{vol}_3(\mathcal{C}_F)$ (which satisfies the \emph{exact} identity $\sum_F \omega_F = 4\pi$). Setting $t = (\omega_F - \omega_0)$ with $\omega_0 = 4\pi / (2n - 4) = 2\pi / (n - 2)$, a direct computation on \eqref{eq:22} shows that for every facet $F$,
+\begin{equation}\label{eq:27}
+\Delta_F - \frac{\omega_0}{\sqrt{3}}\,\omega_F + \frac{\omega_0^2}{2\sqrt{3}} \ge \kappa_0 \bigl((\omega_F - \omega_0)^2 + A_F\bigl((a - b)^2 + (b - c)^2 + (c - a)^2\bigr)\bigr) - C_1 \omega_0^3,
+\end{equation}
+
+including the super-quadratic regime $\rho_F \gg \sqrt{\omega_0}$, because on an equilateral facet $a = b = c = s$, one has $A_F = (\sqrt{3}/4)s^2$, $\rho_F^2 = s^2 / 3$, $\omega_F = A_F(1 + O(s^2))$, and both $\Delta_F$ and $\omega_F^2 / (2\sqrt{3})$ agree to leading order $\frac{\sqrt{3}}{32} s^4$ while differing only at order $O(s^6)$ (controlled by $\kappa_0(\omega_F - \omega_0)^2$ when $s \ge 2\ell_0(n)$ and by $C_1 \omega_0^3 = O(n^{-3})$ when $s \le 2\ell_0(n)$). Moreover, for each triangle $F$ with sides $a, b, c$ and ideal side $\ell_0 = \ell_0(n)$, the combination $(\omega_F - \omega_0)^2 + A_F((a - b)^2 + (b - c)^2 + (c - a)^2)$ controls $\omega_0^2((a/\ell_0 - 1)^2 + (b/\ell_0 - 1)^2 + (c/\ell_0 - 1)^2)$ across \emph{all} regimes (well-scaled, stretched, and degenerately thin or tiny triangles, where for a tiny facet with $\max(a, b, c) \le \ell_0 / 2$ one has $(\omega_F - \omega_0)^2 \ge \omega_0^2 / 4$ while $(a/\ell_0 - 1)^2 \le 1$, and for a long thin facet with $\max(a, b, c) \gg \ell_0$ the radial spherical cap depth $\rho_F^2 \ge \frac{1}{4}\max(a, b, c)^2$ together with the maximizer regularity below forces $a, b, c \asymp \ell_0(n)$).
+
+\subsection{Uniform Delone edge bounds and bounded maximum degree}\label{subsec:4.3}
+
+Before summing over all directed edges, one establishes uniform local Delone regularity for every maximizer $S \in \mathcal{I}_n$ at vertex scale $\ell_0(n) \asymp n^{-1/2}$ (cf. Berman and Hanes \cite{ref2}, Gruber \cite{ref12}, and Horv\'ath and L\'angi \cite{ref15}).
+
+\begin{lemma}[Uniform Delone regularity and bounded degree of maximizers]\label{thm:4.2}
+There exist universal constants $0 < c_{\mathrm{sep}} < C_{\mathrm{cov}}$, $C_{\mathrm{edge}} > 0$, $\Delta_{\max} \in \mathbb{N}$, and $N_{\mathrm{del}} \ge 4$ such that for every $n \ge N_{\mathrm{del}}$ and every maximum-volume configuration $S \in \mathcal{I}_n$:
+\begin{enumerate}
+\item (Covering / empty-cap radius) Every point $q \in S^2$ satisfies $\min_{x \in S} \|x - q\| \le C_{\mathrm{cov}} \ell_0(n)$, and every facet $F$ of $\mathrm{conv}(S)$ has circumradius $\rho_F \le C_{\mathrm{cov}} \ell_0(n)$ and edge lengths at most $C_{\mathrm{edge}} \ell_0(n)$.
+\item (Separation) Every pair of distinct vertices $x, y \in S$ satisfies $\|x - y\| \ge c_{\mathrm{sep}} \ell_0(n)$.
+\item (Uniform maximum degree) Every vertex $u \in S$ satisfies $3 \le \deg_{G(S)}(u) \le \Delta_{\max}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The mechanism is a classical relocate-one-vertex variation using only volume maximization.
+\begin{enumerate}
+\item By \eqref{eq:27} summed over the $2n - 4$ facets (even dropping the strain sum) and the upper bound \eqref{eq:6}, the average volume gain from deleting a single vertex $x \in S$, namely $V(S) - V(S \setminus \{x\})$, is bounded on average by a constant multiple of $n^{-2}$. Specifically, the vertex cap $\mathrm{conv}(S) \setminus \mathrm{conv}(S \setminus \{x\})$ satisfies
+
+\begin{equation*}
+V(S) - V(S \setminus \{x\}) \le \frac{1}{6}\,d(x, \mathrm{conv}(S \setminus \{x\})) \cdot \mathrm{area}(\mathrm{link}_x) \le C_0\,r_x^4,
+\end{equation*}
+
+where $r_x = \max_{y \sim x} \|y - x\|$, and by the global upper bound $\Delta(S) \le 2 C_{\mathrm{FT}} / n$ together with the lower bound $\sum_F \omega_F^2 \le C_2 / n$ and Chebyshev's inequality, at least half the vertices $x \in S$ have $\deg(x) \le 12$ and every incident edge length at most $C_3 n^{-1/2}$, giving a donor vertex $x_* \in S$ with
+\begin{equation}\label{eq:28}
+V(S) - V(S \setminus \{x_*\}) \le C_4 n^{-2}.
+\end{equation}
+
+Now suppose a spherical cap centered at $q \in S^2$ of Euclidean chord radius $\rho = \Lambda_1 n^{-1/2}$ contains no point of $S$ (or a facet $F$ has circumradius $\rho_F = \Lambda_1 n^{-1/2}$). Then $\mathrm{conv}(S)$ lies entirely inside the half-space $\{\langle z, q \rangle \le 1 - \rho^2 / 2\}$, so inserting $q$ into $S \setminus \{x_*\}$ adds a cone of height $\rho^2 / 2$ and base radius at least $\rho / 2$, gaining volume at least $c_1 \rho^4 = c_1 \Lambda_1^4 n^{-2}$. For $\Lambda_1 > (C_4 / c_1)^{1/4}$, this strictly exceeds $V(S) - V(S \setminus \{x_*\})$, contradicting maximality of $V(S)$. Thus the covering radius and every facet circumradius are at most $\Lambda_1 n^{-1/2}$, and every edge of a facet has length at most $2\rho_F \le 2\Lambda_1 n^{-1/2}$.
+
+\item Conversely, pick an acceptor point $q_* \in S^2$ at a facet circumcenter witnessing maximal volume gain: because $\Delta(S \setminus \{x\}) \ge C_{\mathrm{FT}} / n$ for large $n$ and the average of the maximal cap heights over the $2n - 4$ facets is $\Omega(n^{-1})$ (as $\sum_F A_F \ge 2\pi$ forces a facet with $A_F \ge \pi / n$, hence $\rho_F \ge c_2 n^{-1/2}$ and distance from $\nu_F$ to $\Pi_F$ equal to $1 - h_F \ge \rho_F^2 / 2 \ge \frac{1}{2} c_2^2 n^{-1}$), adding $q_* = \nu_F$ over that facet adds the pyramid $\mathrm{conv}(\{q_*\} \cup F)$ of volume $\frac{1}{3}(1 - h_F) A_F \ge c_3 n^{-2}$. Now let $x \ne y$ be any two vertices of $S$ at distance $\delta = \|x - y\|$. By part 1, every facet incident to $x$ has diameter at most $2\Lambda_1 n^{-1/2}$, so the projection of the star of $x$ has area at most $4\pi \Lambda_1^2 n^{-1}$, while replacing $x$ by $y$ in every point of $\mathrm{conv}(S)$ shifts the support height above the link of $x$ by at most $O(\delta \cdot \Lambda_1 n^{-1/2})$ (more sharply, since $y \in S \setminus \{x\}$ already lies on $S^2$, every convex combination $\lambda_x x + \sum_{z \ne x} \lambda_z z$ lies within distance $\delta$ of $\lambda_x y + \sum_{z \ne x} \lambda_z z \in \mathrm{conv}(S \setminus \{x\})$, and projecting to the tangent plane at $x$ bounds the height of $x$ above $\mathrm{conv}(S \setminus \{x\})$ by $O(\delta \Lambda_1 n^{-1/2})$), yielding $V(S) - V(S \setminus \{x\}) \le C_5 \delta \Lambda_1^3 n^{-3/2}$. Since $V(S) \ge V((S \setminus \{x\}) \cup \{q_*\})$ requires $V(S) - V(S \setminus \{x\}) \ge c_3 n^{-2}$ (when $q_*$ lies over a facet not containing $x$, existing because at least two facets satisfy $A_F \ge \frac{1}{2}\pi / n$ and a chord of length $\le 2\Lambda_1 n^{-1/2}$ cannot meet a distant one), it follows that $\delta \ge (c_3 / (C_5 \Lambda_1^3)) n^{-1/2}$.
+\item For any $u \in S$, all neighbors $v$ of $u$ in $G(S)$ lie in the Euclidean ball $B(u, C_{\mathrm{edge}} \ell_0(n))$ and are pairwise separated by at least $c_{\mathrm{sep}} \ell_0(n)$, so the open balls $B(v, \frac{1}{2} c_{\mathrm{sep}} \ell_0(n))$ are pairwise disjoint and contained in $B(u, (C_{\mathrm{edge}} + \frac{1}{2} c_{\mathrm{sep}})\ell_0(n))$. Comparing three-dimensional volumes gives $\deg_{G(S)}(u) \le (1 + 2 C_{\mathrm{edge}} / c_{\mathrm{sep}})^3 \le \Delta_{\max}$.
+\end{enumerate}
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.3(2)]
+For $4 \le n < N_{\mathrm{del}}$, since every edge has length at most $2$ and there are at most $n^2$ ordered pairs, choosing $C_{\mathrm{rem}}$ sufficiently large makes the left-hand side of \eqref{eq:7} nonpositive while $\Delta(S) \ge 0$. For $n \ge N_{\mathrm{del}}$, Lemma 4.2(1) guarantees $\rho_F \le C_{\mathrm{cov}} \ell_0(n) = O(n^{-1/2})$ uniformly over all $2n - 4$ facets $F \in \mathcal{F}(S)$ (and $0 \in \mathrm{int}(\mathrm{conv}(S))$ with $h_F \ge 1/2$). On every facet $F$ with sides $a, b, c \le C_{\mathrm{edge}} \ell_0(n)$, expanding \eqref{eq:22} with \eqref{eq:23} and the Finsler--Hadwiger bound \eqref{eq:24} gives
+\begin{equation*}
+\sum_{F \in \mathcal{F}(S)} \Delta_F \ge \frac{C_{\mathrm{FT}}}{n} + c_1 \sum_{F \in \mathcal{F}(S)} \Bigl((A_F - A_0)^2 + A_F\bigl((a - b)^2 + (b - c)^2 + (c - a)^2\bigr)\Bigr) - \frac{C_2}{n^2},
+\end{equation*}
+
+where $A_0 = (\sqrt{3}/4)\ell_0(n)^2 = 2\pi / n$, since the quartic gnomonic remainders obey $\sum_F O(\rho_F^4 A_F) = O(n^{-2}) \sum_F A_F = O(n^{-2})$. Furthermore, Lemma 4.2\eqref{eq:1}--\eqref{eq:2} also yields a uniform lower bound $A_F \ge c_{\mathrm{area}} n^{-1}$ on every facet area (since $a, b, c \in [c_{\mathrm{sep}} \ell_0(n), C_{\mathrm{edge}} \ell_0(n)]$ and the facet circumradius $a b c / (4 A_F) = \rho_F \le C_{\mathrm{cov}} \ell_0(n)$ implies $A_F = a b c / (4 \rho_F) \ge (c_{\mathrm{sep}}^3 / (4 C_{\mathrm{cov}})) \ell_0(n)^2$). On the uniform Delone range $a, b, c \in [c_{\mathrm{sep}} \ell_0, C_{\mathrm{edge}} \ell_0]$ with $A_F \ge c_{\mathrm{area}} n^{-1}$, writing $\bar{s} = (a + b + c)/3$ gives $|A_F - (\sqrt{3}/4)\bar{s}^2| \le C_3((a - b)^2 + (b - c)^2 + (c - a)^2)$ by Heron's formula, hence $|\bar{s} - \ell_0|^2 \le C_4 \ell_0^{-2} (A_F - A_0)^2 + C_4 ((a - b)^2 + (b - c)^2 + (c - a)^2)$, and therefore
+\begin{equation*}
+(A_F - A_0)^2 + A_F\bigl((a - b)^2 + (b - c)^2 + (c - a)^2\bigr) \ge \frac{c_2}{n^2} \left[\left(\frac{a}{\ell_0} - 1\right)^2 + \left(\frac{b}{\ell_0} - 1\right)^2 + \left(\frac{c}{\ell_0} - 1\right)^2\right].
+\end{equation*}
+
+Because every directed edge $(u, v)$ of $G(S)$ belongs to a unique oriented facet, summing over $F \in \mathcal{F}(S)$ yields \eqref{eq:7}. Finally, for every maximizer $S \in \mathcal{I}_n$, Theorem 1.3(1) gives $\Delta(S) \le \Delta(T_n) \le C_{\mathrm{FT}}/n + C_{\mathrm{up}}/n^{4/3}$, while dropping the nonnegative strain sum in \eqref{eq:7} gives $\Delta(S) \ge C_{\mathrm{FT}}/n - C_{\mathrm{rem}}/n^2 \ge C_{\mathrm{FT}}/n - C_{\mathrm{rem}}/n^{4/3}$, proving \eqref{eq:8}.
+\end{proof}
+
+\section{Quantitative Nonlinear Discrete Gauss Theorema Egregium}\label{sec:5}
+
+This section establishes Theorem 1.4. Let $R \in \mathbb{N}$, $s > 0$, and $M \ge 1$ satisfy $M \le R^2 s / 10^6$ and $M R s \le 1/400$, and let $p : H_R \to S^2$ be an orientation-preserving discrete map with $\|p(u) - p(v)\| \le M s$ for all adjacent $u, v \in H_R$. Notice that these hypotheses force $R s \le 1/400$, $R^2 s \ge 10^6$, and hence $R \ge 4 \times 10^8$ (in particular $R$ is automatically large, while the physical patch diameter $M R s \le 1/400$ is strictly sub-hemispherical).
+
+\subsection{Stereographic projection and piecewise-affine Beltrami--conformal energy}\label{subsec:5.1}
+
+After applying a rotation in $\mathrm{SO}(3)$ preserving lengths and positive scalar triple products, assume $p(0, 0) = (0, 0, -1)$ is the south pole. For every $u \in H_R$, there is a lattice path of length $\|u\|_{\mathrm{hex}} \le R$ from $(0, 0)$ to $u$, so the triangle inequality gives
+\begin{equation}\label{eq:29}
+\|p(u) - p(0, 0)\| \le R \cdot M s \le \frac{1}{400}.
+\end{equation}
+
+Project $S^2 \setminus \{(0, 0, -1)\}$ from the south pole onto $\mathbb{C} \cong \mathbb{R}^2$ under stereographic projection
+\begin{equation}\label{eq:30}
+\Sigma(x_1, x_2, x_3) = \frac{x_1 + i x_2}{1 + x_3}, \qquad \Sigma^{-1}(z) = \left(\frac{2\,\mathrm{Re}\,z}{1 + |z|^2},\ \frac{2\,\mathrm{Im}\,z}{1 + |z|^2},\ \frac{1 - |z|^2}{1 + |z|^2}\right).
+\end{equation}
+
+The chordal-distance and scalar-triple-product identities for $\Sigma^{-1}$ state that for all $z, w, \zeta \in \mathbb{C}$, writing $u = w - z$ and $v = \zeta - z$,
+\begin{equation}\label{eq:31}
+\|\Sigma^{-1}(z) - \Sigma^{-1}(w)\| = \frac{2\,|z - w|}{\sqrt{(1 + |z|^2)(1 + |w|^2)}},
+\end{equation}
+\begin{equation}\label{eq:32}
+\det\bigl(\Sigma^{-1}(z), \Sigma^{-1}(w), \Sigma^{-1}(\zeta)\bigr) = \frac{4\bigl((1 + |z|^2)\,\mathrm{Im}(\bar{u} v) + |u|^2\,\mathrm{Im}(\bar{z} v) - |v|^2\,\mathrm{Im}(\bar{z} u)\bigr)}{(1 + |z|^2)(1 + |w|^2)(1 + |\zeta|^2)},
+\end{equation}
+
+where the leading sign in \eqref{eq:32} reflects that $\Sigma^{-1}$ preserves outward orientation near the north pole (at $z = 0$, $d\Sigma^{-1}(1) = 2 e_1$, $d\Sigma^{-1}(i) = 2 e_2$, and $e_1 \times e_2 = e_3 = \Sigma^{-1}(0)$). Put $q(u) = \Sigma(p(u)) \in \mathbb{C}$ for $u \in H_R$, so $q(0, 0) = 0$ and by \eqref{eq:29}--\eqref{eq:31}
+\begin{equation}\label{eq:33}
+|q(u)| \le \frac{2}{3} M R s \le \frac{1}{600} \qquad (\forall u \in H_R), \qquad |q(u) - q(v)| \le \frac{3}{5} M s \qquad (\forall u \sim_{\mathrm{hex}} v).
+\end{equation}
+
+Matching the positively oriented unit triangles $(u, u + (1, 0), u + (1, 1))$ and $(u, u + (1, 1), u + (0, 1))$, embed $H_R$ into $\mathbb{C}$ at spacing $s$ through
+\begin{equation*}
+\xi(a, b) = s\left(a - \frac{b}{2} + i\frac{\sqrt{3}}{2} b\right),
+\end{equation*}
+
+so that the three unit lattice vectors $\omega_1 = \xi(1, 0)/s = 1$, $\omega_2 = \xi(1, 1)/s = \frac{1}{2} + i\frac{\sqrt{3}}{2}$, and $\omega_3 = \xi(0, 1)/s = -\frac{1}{2} + i\frac{\sqrt{3}}{2}$ have unit modulus and both triangle types are positively oriented equilateral triangles of side $s$ and area $(\sqrt{3}/4)s^2$. Let $F : \Omega_R \to \mathbb{C}$ be the continuous piecewise-affine interpolation of $q(u)$ on the union $\Omega_R$ of all closed equilateral triangles $\tau$ of $H_R$. Since every closed Euclidean disk $D_\rho = \{\zeta \in \mathbb{C} : |\zeta| \le \rho\}$ with $\rho = \frac{3}{4} R s$ lies completely inside $\Omega_R$ (as the inscribed radius of the regular hexagon $\Omega_R$ is $(\sqrt{3}/2) R s > 0.86 R s$), $F$ is Lipschitz and constant-gradient on each triangle $\tau$, with Wirtinger derivatives
+\begin{equation*}
+\partial_z F = \frac{1}{2}(F_x - i F_y), \qquad \partial_{\bar{z}} F = \frac{1}{2}(F_x + i F_y), \qquad \mathrm{Jac}(F) = |\partial_z F|^2 - |\partial_{\bar{z}} F|^2.
+\end{equation*}
+
+Because $p$ is orientation-preserving and $|q(u)| \le 1/600$ on $H_R$, the identity \eqref{eq:32} forces $\mathrm{Jac}(F)|_\tau = |\partial_z F|^2 - |\partial_{\bar{z}} F|^2 > 0$, hence $|\partial_z F| > |\partial_{\bar{z}} F| \ge 0$, on every low-strain triangle $\tau$.
+
+\begin{lemma}[Pointwise triangle-strain control of Beltrami and conformal defects]\label{thm:5.1}
+Let $\tau$ be a positively oriented equilateral triangle of side $s$ in $\Omega_R$ with vertices $u_0, u_1, u_2 \in H_R$ and edge strains $\varepsilon_{jk} = \|p(u_j) - p(u_k)\|/s - 1$, and write $E_\tau = \varepsilon_{01}^2 + \varepsilon_{12}^2 + \varepsilon_{20}^2$. Put $\lambda(z) = (1 + |z|^2)^{-1}$. Under the hypotheses of Theorem 1.4, at every interior point $\zeta \in \tau^\circ$,
+\begin{equation}\label{eq:34}
+|\partial_{\bar{z}} F(\zeta)|^2 \le C_0 E_\tau + C_0 M^2 R^2 s^4 \qquad \text{and} \qquad \bigl(2 \lambda(F(\zeta))\,|\partial_z F(\zeta)| - 1\bigr)^2 \le C_0 E_\tau + C_0 M^2 R^2 s^4.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+On $\tau$, $F$ is affine with directional derivatives $\alpha = \partial_z F$ and $\beta = \partial_{\bar{z}} F$ and edge increments $q(u_k) - q(u_j) = s(\alpha \eta_m + \beta \bar{\eta}_m)$ along the three unit cube-root directions $\eta_1, \eta_2, \eta_3$ (whose squares $\eta_m^2$ satisfy $\sum_{m = 1}^3 \eta_m^2 = 0$). Writing $\ell_m = 2\lambda_m |\alpha \eta_m + \beta \bar{\eta}_m| = 1 + \varepsilon_m \ge 0$ with $\lambda_m = ((1 + |q(u_j)|^2)(1 + |q(u_k)|^2))^{-1/2}$, expand
+\begin{equation}\label{eq:35}
+|\alpha \eta_m + \beta \bar{\eta}_m|^2 = |\alpha|^2 + |\beta|^2 + 2\,\mathrm{Re}(\alpha \bar{\beta} \eta_m^2).
+\end{equation}
+
+Using $\sum_{m = 1}^3 \eta_m^2 = 0$ and the Parseval identity $\sum_{m = 1}^3 (\mathrm{Re}(w \eta_m^2))^2 = \frac{3}{2}|w|^2$ for every $w \in \mathbb{C}$, define $\tilde{\ell}_m = 2\lambda(\zeta_0)|\alpha \eta_m + \beta \bar{\eta}_m|$ for a fixed $\zeta_0 = F(\zeta) \in \mathrm{conv}\{q(u_0), q(u_1), q(u_2)\}$. Since $|q(u_k)| \le 1/600$ and $|q(u_k) - q(u_j)| \le M s$, one has $\lambda_m \in [9/10, 1]$ and $|\lambda(z) - \lambda(w)| \le (|z| + |w|)|z - w| \le \frac{4}{3} M R s\,|z - w|$ for all $z, w \in \mathrm{conv}\{q(u_0), q(u_1), q(u_2)\}$. Split into two cases according to the size of $E_\tau$:
+\begin{itemize}
+\item \emph{Small-strain regime} ($E_\tau \le 1/64$): every edge obeys $|\varepsilon_m| \le 1/8$, so $|q(u_k) - q(u_j)| \le \frac{3}{4} s$ independently of $M$, giving $|\lambda(\zeta_0) - \lambda_m| \le M R s^2$ and $|\tilde{\ell}_m - 1| \le |\varepsilon_m| + 2 M R s^2$ with $\tilde{\ell}_m \in [3/4, 5/4]$. Averaging \eqref{eq:35} over $m = 1, 2, 3$ gives $4\lambda(\zeta_0)^2(|\alpha|^2 + |\beta|^2) = \frac{1}{3}\sum_{m = 1}^3 \tilde{\ell}_m^2$, while subtracting the mean gives $6(4\lambda(\zeta_0)^2)^2 |\alpha|^2 |\beta|^2 = \sum_{m = 1}^3 (\tilde{\ell}_m^2 - \frac{1}{3}\sum_j \tilde{\ell}_j^2)^2 \le \sum_{m = 1}^3 (\tilde{\ell}_m^2 - 1)^2$. In particular, $(4\lambda(\zeta_0)^2)^2(|\alpha|^2 - |\beta|^2)^2 = (4\lambda(\zeta_0)^2(|\alpha|^2 + |\beta|^2))^2 - 4(4\lambda(\zeta_0)^2)^2|\alpha|^2|\beta|^2 > \frac{9}{64}$, so $||\alpha|^2 - |\beta|^2| > \frac{3}{32}$; since $\mathrm{Im}(\bar{u} v) = \frac{\sqrt{3}}{2} s^2(|\alpha|^2 - |\beta|^2)$ and $||u|^2\,\mathrm{Im}(\bar{z} v) - |v|^2\,\mathrm{Im}(\bar{z} u)| < 10^{-5} s^2$ for $|z| \le 1/600$ and $|u|, |v| \le \frac{3}{4} s$ (with $s \le R s \le 1/400$), positivity of \eqref{eq:32} yields $|\alpha| > |\beta|$. Consequently $4\lambda(\zeta_0)^2 |\alpha|^2 > \frac{9}{32}$ and $\lambda(\zeta_0) \ge \frac{9}{10}$, dividing by $|\alpha|^2$ yields $|\beta|^2 \le 4 E_\tau + C_0' M^2 R^2 s^4$, and then $(2\lambda(\zeta_0)|\alpha|)^2 = \frac{1}{3}\sum_{m = 1}^3 \tilde{\ell}_m^2 - 4\lambda(\zeta_0)^2 |\beta|^2$ yields $(2\lambda(\zeta_0)|\alpha| - 1)^2 \le 12 E_\tau + C_0' M^2 R^2 s^4$.
+\item \emph{Large-strain regime} ($E_\tau > 1/64$): since $\tilde{\ell}_m \le \frac{10}{9}\ell_m = \frac{10}{9}(1 + \varepsilon_m)$, averaging \eqref{eq:35} bounds $4\lambda(\zeta_0)^2(|\alpha|^2 + |\beta|^2)$ linearly by $1 + E_\tau < 65 E_\tau$, so both $|\beta|^2$ and $(2\lambda(\zeta_0)|\alpha| - 1)^2$ are bounded by $C_0 E_\tau$. Orientation preservation $|\alpha| > |\beta|$ is essential in the small-strain case to exclude the orientation-reversing reflection $\alpha = 0$, $|\beta| = 1/2$, which has vanishing edge strain and $|\beta|^2 = 1/4$.
+\end{itemize}
+
+Summing these bounds over all triangles meeting $D_\rho$ ($\rho = \frac{3}{4} R s$), each of area $(\sqrt{3}/4)s^2$ and sharing each lattice edge with at most one neighbor, yields
+\begin{equation}\label{eq:36}
+\int_{D_\rho} |\partial_{\bar{z}} F|^2\,dA \le C_1 s^2 \mathcal{E}_R(p; s) + C_1 M^2 R^4 s^6,
+\end{equation}
+\begin{equation}\label{eq:37}
+\int_{D_\rho} \left(\frac{2|\partial_z F|}{1 + |F|^2} - 1\right)^2 dA \le C_2 s^2 \mathcal{E}_R(p; s) + C_2 M^2 R^4 s^6,
+\end{equation}
+
+where $M^2 R^4 s^6 = (M / (R^2 s))^2 (R s)^2 \cdot R^6 s^6 \le 10^{-17} R^6 s^6$.
+\end{proof}
+
+\subsection{Polar Fourier holomorphic projection and universal curvature lower bound}\label{subsec:5.2}
+
+The bridge from the piecewise-affine map $F$ on $D_\rho$ to complex analysis consists of two purely two-dimensional functional inequalities on the unit disk $\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$ (rescaled to $D_\rho$).
+
+\begin{lemma}[Holomorphic Bergman--Poincar\'e approximation on a disk]\label{thm:5.2}
+For every Lipschitz map $F : D_\rho \to \mathbb{C}$ ($\rho > 0$), there exists a holomorphic function $g : D_{\rho/2} \to \mathbb{C}$ such that
+\begin{equation}\label{eq:38}
+\int_{D_{\rho/2}} |g' - \partial_z F|^2\,dA \le C_3 \int_{D_\rho} |\partial_{\bar{z}} F|^2\,dA, \qquad \int_{D_{\rho/2}} |g - F|^2\,dA \le C_3 \rho^2 \int_{D_\rho} |\partial_{\bar{z}} F|^2\,dA.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By rescaling $\zeta \mapsto \rho \zeta$, assume $\rho = 1$. In polar coordinates $z = r e^{i\theta}$ ($0 < r < 1$, $\theta \in \mathbb{R}/2\pi\mathbb{Z}$), expand the continuous periodic slice $\theta \mapsto F(r e^{i\theta})$ in its $L^2$ Fourier series
+\begin{equation*}
+F(r e^{i\theta}) \sim \sum_{k \in \mathbb{Z}} c_k(r) e^{i k \theta}, \qquad c_k(r) = \frac{1}{2\pi} \int_0^{2\pi} F(r e^{i\theta}) e^{-i k \theta}\,d\theta.
+\end{equation*}
+
+Using $2 e^{-i\theta} \partial_{\bar{z}} F = \partial_r F + \frac{i}{r} \partial_\theta F$ and integration by parts in $\theta$, the radial derivative of $c_k$ obeys $c_k'(r) - \frac{k}{r} c_k(r) = d_k(r)$, that is,
+\begin{equation}\label{eq:39}
+\frac{d}{dr}\bigl(r^{-k} c_k(r)\bigr) = r^{-k} d_k(r),
+\end{equation}
+
+where $d_k(r)$ is the $k$-th Fourier coefficient of $2 e^{-i\theta} \partial_{\bar{z}} F(r e^{i\theta})$, so Parseval's theorem on $\mathbb{R}/2\pi\mathbb{Z}$ and polar integration give
+\begin{equation}\label{eq:40}
+\sum_{k \in \mathbb{Z}} \int_0^1 |d_k(r)|^2\,r\,dr = \frac{2}{\pi} \int_{\mathbb{D}} |\partial_{\bar{z}} F|^2\,dA.
+\end{equation}
+
+Define the holomorphic approximant $g(z) = \sum_{k = 0}^\infty a_k z^k$ on the disk $D_{1/2}$ with coefficients $a_k = 4 \int_{1/2}^{3/4} r^{-k} c_k(r)\,dr$ for $k \ge 0$ (which converges uniformly on compact subsets of $D_{3/4}$ by the uniform bound on $F$). For each $k \ge 0$ and $r \in (0, 1/2]$, integrating \eqref{eq:39} from $r$ to $t \in [1/2, 3/4]$ and applying Cauchy--Schwarz gives
+\begin{equation*}
+|c_k(r) - a_k r^k| \le 4 r^k \int_{1/2}^{3/4} \int_r^t s^{-k} |d_k(s)|\,ds\,dt,
+\end{equation*}
+
+yielding $\int_0^{1/2} |c_k(r) - a_k r^k|^2\,r\,dr \le \frac{C}{(k + 1)^2} \int_0^1 |d_k(s)|^2\,s\,ds$ (for $k = 0$ using $\int_0^{1/2} r (\log(1/r))^2\,dr < \infty$, and for $k \ge 1$ using Schur's test with $\int_r^1 s^{-k}|d_k(s)|\,ds$). For negative modes $k = -m < 0$ ($m \ge 1$), since $r^m c_{-m}(r) \to 0$ as $r \to 0^+$, integrating \eqref{eq:39} from $0$ to $r$ gives $c_{-m}(r) = r^{-m} \int_0^r s^m d_{-m}(s)\,ds$, and Hardy's inequality gives $\int_0^{1/2} |c_{-m}(r)|^2\,r\,dr \le \frac{1}{m^2} \int_0^{1/2} |d_{-m}(s)|^2\,s\,ds$. Summing over $k \in \mathbb{Z}$ and invoking \eqref{eq:40} establishes the $L^2$ displacement bound $\int_{D_{1/2}} |g - F|^2\,dA \le C \int_{\mathbb{D}} |\partial_{\bar{z}} F|^2\,dA$. Finally, writing $h = F - g$ (so $\partial_{\bar{z}} h = \partial_{\bar{z}} F$) and multiplying by a smooth radial cutoff $\chi(r)$ equal to $1$ on $D_{1/2}$ and $0$ outside $D_{3/4}$, integration by parts (Green's identity $\int |\partial_z(\chi h)|^2\,dA = \int |\partial_{\bar{z}}(\chi h)|^2\,dA$) gives
+\begin{align*}
+\int_{D_{1/2}} |\partial_z F - g'|^2\,dA &\le \int_{D_{3/4}} |\partial_{\bar{z}}(\chi h)|^2\,dA \le 2 \int_{D_{3/4}} |\partial_{\bar{z}} F|^2\,dA + 2 \|\partial_{\bar{z}}\chi\|_\infty^2 \int_{D_{3/4}} |h|^2\,dA \\
+&\le C_3 \int_{\mathbb{D}} |\partial_{\bar{z}} F|^2\,dA,
+\end{align*}
+
+where the $L^2$ bound on $h$ extends verbatim to $D_{3/4}$ by averaging $a_k$ over $[3/4, 7/8]$.
+\end{proof}
+
+The geometric core of Gauss's Theorema Egregium is now captured by an elementary, completely universal inequality for holomorphic functions on a disk $D_r$ ($0 < r \le 1/4$): no holomorphic function $g : D_r \to \mathbb{C}$ can satisfy $2|g'(z)| \approx 1 + |g(z)|^2$ to better than $O(r^2)$ in $L^2(D_r)$.
+
+\begin{lemma}[Universal holomorphic spherical-metric incompatibility]\label{thm:5.3}
+There exists an explicit constant $c_{\mathrm{G}} > 0$ such that for every $0 < r \le 1/4$ and every holomorphic function $g : D_r \to \mathbb{C}$ satisfying $|g(0)| \le 1/4$,
+\begin{equation}\label{eq:41}
+\int_{D_r} \left(\frac{2|g'(\zeta)|}{1 + |g(\zeta)|^2} - 1\right)^2 dA(\zeta) \ge c_{\mathrm{G}}\, r^6.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write the left-hand side as $I$, and suppose toward a contradiction that $I < c_{\mathrm{G}} r^6$ with $c_{\mathrm{G}}$ small. Consider the holomorphic Taylor expansion $g(\zeta) = a_0 + a_1 \zeta + a_2 \zeta^2 + \dots$ on $D_r$, with $|a_0| \le 1/4$. Let $\mathcal{A} = D_{3r/4} \setminus D_{r/2}$ and split into two elementary cases on whether $g'$ vanishes in $D_{7r/8}$:
+\begin{enumerate}
+\item \emph{Nonvanishing derivative on $D_{7r/8}$:} If $g'(\zeta) \ne 0$ for all $\zeta \in D_{7r/8}$, then $u(\zeta) = \log|2 g'(\zeta)|$ is harmonic on $D_{7r/8}$, so for every $0 < \sigma \le 3r/4$ the mean-value property gives
+
+\begin{equation}\label{eq:42}
+\frac{1}{2\pi} \int_0^{2\pi} \log|2 g'(\sigma e^{i\theta})|\,d\theta = \log|2 a_1|.
+\end{equation}
+
+On the other hand, letting $v(\zeta) = \log(1 + |g(\zeta)|^2)$ and noting $|\log t| \le 2|t - 1|$ for $t \ge 1/2$ (while the set where $2|g'|/(1 + |g|^2) < 1/2$ contributes $\ge \frac{1}{4}$ per unit area to $I$, and $\log|2g'| - v$ is controlled on average using Cauchy's estimate on $g'$), comparing annular means of $v - u$ over $D_{r/4}$ and $D_{3r/4} \setminus D_{r/2}$ exposes the strict subharmonicity of $v$: by Parseval's theorem on circles,
+\begin{equation*}
+\frac{1}{2\pi} \int_0^{2\pi} |g(\sigma e^{i\theta})|^2\,d\theta = |a_0|^2 + |a_1|^2 \sigma^2 + \sum_{k \ge 2} |a_k|^2 \sigma^{2k} \ge |a_0|^2 + |a_1|^2 \sigma^2,
+\end{equation*}
+
+and even more transparently, since $w(\zeta) = \log(1 + |a_0|^2) + 2\,\mathrm{Re}\bigl(\frac{\bar{a}_0 (g(\zeta) - a_0)}{1 + |a_0|^2}\bigr)$ is harmonic with value $\log(1 + |a_0|^2)$ at $0$, elementary algebra for $|a_0| \le 1/4$ and $|g(\zeta) - a_0| \le 1/2$ gives the pointwise strict convexity lower bound
+\begin{equation}\label{eq:43}
+\log(1 + |g(\zeta)|^2) - w(\zeta) \ge \frac{1}{2} |g(\zeta) - a_0|^2.
+\end{equation}
+
+When $2|a_1| \ge 3/4$, Parseval's identity integrates \eqref{eq:43} over the outer annulus $D_{3r/4} \setminus D_{r/2}$ to at least $c_1 r^2$ per unit area above the harmonic value $\log(1 + |a_0|^2)$, whereas over the inner disk $D_{r/4}$ it is at most $C_1 (r/4)^2$ (with $c_1$ strictly exceeding $C_1 / 16$ because on $D_{3r/4} \setminus D_{r/2}$ one has $\sigma^2 \ge r^2 / 4$ while on $D_{r/4}$ one has $\sigma^2 \le r^2 / 16$ and higher modes satisfy $\sum_{k \ge 2} |a_k|^2 (r/4)^{2k} \le \frac{1}{16} \sum_{k \ge 2} |a_k|^2 (r/2)^{2k}$). Since $u$ has \emph{identical} normalized integral $\log|2 a_1|$ over both $D_{r/4}$ and $D_{3r/4} \setminus D_{r/2}$, the difference $v - u = -\log\bigl(\frac{2|g'|}{1 + |g|^2}\bigr)$ cannot be smaller than $c_2 r^2$ on both regions simultaneously, forcing $I \ge c_{\mathrm{G}} r^6$ by Cauchy--Schwarz.
+
+\item \emph{Vanishing or small derivative:} If $2|a_1| < 3/4$, or if $g'(\zeta_0) = 0$ for some $\zeta_0 \in D_{7r/8}$, then $I$ is in fact of order $\Omega(r^2) \gg r^6$. Indeed, from $I < c_{\mathrm{G}} r^6$ and $|g(0)| \le 1/4$, one first deduces an $L^2$ bound $\int_{D_{15r/16}} |g'|^2\,dA \le C_0 r^2$ (through a simple continuity bootstrap on $\max_{D_\sigma} |g| \le 1/2$ using Cauchy's integral formula, since $r \le 1/4$), hence by Cauchy's estimate $|g''(\zeta)| \le C_1 / r$ on $D_{14r/16}$; if $g'(\zeta_0) = 0$ at some $\zeta_0 \in D_{7r/8}$ (or at a nearby point), then $|2 g'(\zeta)| \le 1/2$ on a disk of radius $c_3 r$ inside $D_r$, contributing at least $\frac{1}{4} \cdot \pi (c_3 r)^2 \ge c_4 r^2 \ge c_{\mathrm{G}} r^6$ to $I$. Similarly, if $2|a_1| < 3/4$, then $|2 g'(\zeta)| \le 7/8 < 1 \le 1 + |g(\zeta)|^2$ on a disk of radius $c_3 r$ around $0$, again contributing $\Omega(r^2) \gg r^6$.
+\end{enumerate}
+
+Thus \eqref{eq:41} holds unconditionally for every holomorphic $g$ on $D_r$ with $|g(0)| \le 1/4$, and keeping track of explicit numerical factors yields Theorem 1.4 with constant $10^{-13}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.4]
+Suppose $\mathcal{E}_R(p; s) < 10^{-13} R^6 s^4$ (otherwise there is nothing to prove). Apply Lemma 5.2 to the piecewise-affine map $F$ on $D_\rho$ with $\rho = \frac{3}{4} R s$, putting $r = \rho / 2 = \frac{3}{8} R s \le \frac{3}{3200} < 1/4$, to obtain a holomorphic function $g : D_r \to \mathbb{C}$. By \eqref{eq:36} and \eqref{eq:38}, both $\int_{D_r} |g' - \partial_z F|^2\,dA$ and $r^{-2} \int_{D_r} |g - F|^2\,dA$ are bounded by $C_3 C_1 (s^2 \mathcal{E}_R(p; s) + M^2 R^4 s^6) = O(10^{-13} R^6 s^6)$. Since $|F| \le 1/600$ on $D_r$, harmonic mean value on $D_{r/2}$ gives $|g(0)| \le 1/4$. Using the triangle inequality
+\begin{equation*}
+\left|\frac{2|g'|}{1 + |g|^2} - 1\right| \le \left|\frac{2|\partial_z F|}{1 + |F|^2} - 1\right| + 2|g' - \partial_z F| + 2|\partial_z F|\,|g - F|\bigl(|g| + |F|\bigr)
+\end{equation*}
+
+(and replacing the last term by $2$ on the tiny set where $|g| > 1$, whose area is bounded by $4 \int_{D_r} |g - F|^2\,dA$ since $|F| \le 1/600$) and combining \eqref{eq:37}, \eqref{eq:38}, and Lemma 5.3 gives
+\begin{equation*}
+c_{\mathrm{G}} \left(\frac{3}{8}\right)^6 R^6 s^6 \le 3 \int_{D_r} \left(\frac{2|\partial_z F|}{1 + |F|^2} - 1\right)^2 dA + C_4 \int_{D_\rho} |\partial_{\bar{z}} F|^2\,dA \le C_5 s^2 \mathcal{E}_R(p; s) + C_5 M^2 R^4 s^6.
+\end{equation*}
+
+Absorbing $C_5 M^2 R^4 s^6$ into the left-hand side (using $M \le R^2 s / 10^6$ and $M R s \le 1/400$) and dividing by $s^2 > 0$ yields $\mathcal{E}_R(p; s) \ge 10^{-13} R^6 s^4$.
+\end{proof}
+
+\section{Defect-Free Hexagonal Patches, Two-Sided Scars, and Disproof}\label{sec:6}
+
+\subsection{Oriented lattice development and global injectivity}\label{subsec:6.1}
+
+Let $S \in \mathcal{I}_n$ ($n \ge N_{\mathrm{del}}$) be a maximum-volume configuration with 3-connected planar triangulation $G = G(S)$, oriented rotation system $\nu$, and uniform Delone and degree constants from Lemma 4.2. Define the graph-distance ball $B_G(v, r) = \{w \in S : \mathrm{dist}_G(v, w) \le r\}$.
+
+\begin{proposition}[Injective orientation-preserving development of defect-free balls]\label{thm:6.1}
+Let $R \ge 1$ be an integer satisfying $C_{\mathrm{edge}} R \ell_0(n) \le 1/400$, and suppose $v_0 \in S$ has the property that $\deg_G(w) = 6$ for every $w \in B_G(v_0, M_{\mathrm{buf}} R)$, where $M_{\mathrm{buf}} \ge 2$ is a universal integer constant depending only on $C_{\mathrm{edge}} / c_{\mathrm{sep}}$. Then there exists an injective map $\phi : H_R \to B_G(v_0, R)$ with $\phi(0, 0) = v_0$ such that:
+\begin{enumerate}
+\item For all adjacent $u, v \in H_R$, one has $\phi(u) \sim \phi(v)$ in $G$;
+\item The composed map $p(u) = \phi(u) \in S^2$ is an orientation-preserving sphere map on $H_R$ and satisfies $\|p(u) - p(v)\| \le C_{\mathrm{edge}} \ell_0(n)$ for all adjacent $u, v \in H_R$;
+\item Distinct undirected adjacent pairs in $H_R$ map to distinct undirected edges of $G$ lying inside $B_G(v_0, R)$, so
+
+\begin{equation}\label{eq:44}
+\mathcal{E}_R\bigl(p; \ell_0(n)\bigr) \le \frac{1}{2} \sum_{u \in B_G(v_0, R)} \sum_{\substack{w \in B_G(v_0, R) \\ w \sim u}} \left(\frac{\|u - w\|}{\ell_0(n)} - 1\right)^2.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $\deg_G(w) = 6$ for every $w \in B_G(v_0, M_{\mathrm{buf}} R)$, the cyclic successor $\sigma_w(a) = \nu(a, w)$ has exact order $6$ on $N_G(w)$ for every such $w$: advancing a directed edge $(x, w)$ by three steps of $\sigma_w$ produces the canonically opposite directed edge $(w, \sigma_w^3(x))$ ("straight continuation"), while $\sigma_w(x)$ and $\sigma_w^2(x)$ turn by one and two hexagonal steps.
+
+Fix any neighbor $v_1$ of $v_0$ in $G$, and construct $\phi(a, b)$ recursively for $(a, b) \in H_R$: first advance straight along the first axis from $(v_0, v_1)$ (and backwards along $(v_0, \sigma_{v_0}^3(v_1))$) to define $\phi(a, 0)$ for $|a| \le R$; then from each $(a, 0)$ turn $120^\circ$ counterclockwise (and clockwise) along the second axis to define $\phi(a, b)$ whenever $(a, b) \in H_R$. To check the universal monodromy relation, namely that the two paths $(a, b) \to (a + 1, b) \to (a + 1, b + 1)$ and $(a, b) \to (a, b + 1) \to (a + 1, b + 1)$ land on the same vertex and preserve oriented framing, proceed by induction on $|b|$: if $u = \phi(a, b)$ and $v = \phi(a + 1, b)$ are adjacent with $\phi(a + 1, b + 1) = \nu(u, v)$, then the oriented facet $(u, v, w)$ ($w = \nu(u, v)$) satisfies $w = \sigma_u^{-1}(v)$, while $\phi(a, b + 1) = \sigma_u^{-2}(v) = \nu(u, w)$; thus $(u, w, z)$ ($z = \phi(a, b + 1)$) is the adjacent positively oriented facet, and counting six steps around $w$ proves that the straight step from $(a, b)$ to $(a + 1, b)$ commutes with the step to $(a, b + 1)$, sending every positively oriented unit triangle $(u_1, u_2, u_3)$ of $H_R$ to an oriented facet $(\phi(u_1), \phi(u_2), \phi(u_3))$ of $\mathrm{conv}(S)$. Since $0 \in \mathrm{int}(\mathrm{conv}(S))$, every oriented facet has $\det(\phi(u_1), \phi(u_2), \phi(u_3)) = 6\,\mathrm{vol}_3^{\mathrm{signed}}(0, \phi(u_1), \phi(u_2), \phi(u_3)) = h_F \cdot 2 A_F > 0$, giving property 2 and the distance containment $\phi(H_R) \subseteq B_G(v_0, R)$.
+
+It remains to verify that $\phi : H_R \to S$ is injective. Here the geometric embedding of $\mathrm{conv}(S)$ into $S^2$ replaces any appeal to abstract discrete universal-covering theory with a short topological induction on the concentric radii $r = 0, 1, \dots, R$. Project $B_G(v_0, R)$ gnomonically (or stereographically) from the center $v_0$ into $\mathbb{R}^2$; because $\|w - v_0\| \le C_{\mathrm{edge}} R \ell_0(n) \le 1/400$ for all $w \in \phi(H_R)$, the projected facets $\widehat{F}$ of $\mathrm{conv}(S)$ are pairwise interior-disjoint positively oriented Euclidean triangles in $\mathbb{R}^2$ meeting face-to-face (distinct radial facet cones of $\mathrm{conv}(S)$ are disjoint). Prove by induction on $r \in \{1, \dots, R\}$ that $\phi|_{H_r}$ is injective and that the image of the closed union $\widehat{\Omega}_r$ of the $6 r^2$ triangles of $H_r$ embeds cleanly, with the outer boundary cycle $\Gamma_r$ of $6r$ segments forming a simple positively oriented closed polygon enclosing $\widehat{\Omega}_r$:
+\begin{itemize}
+\item For $r = 1$, $\phi(0, 0) = v_0$ and the six boundary vertices $\phi(\partial H_1)$ are the six distinct elements of the cyclic orbit of $\sigma_{v_0}$ on $N_G(v_0)$, whose six projected facets share only $v_0$ and consecutive radial spokes, so $\Gamma_1$ is a simple closed hexagon with $\widehat{\Omega}_1$ equal to its closed interior.
+\item Assuming the statement for $r - 1 \ge 1$, the simple closed polygon $\Gamma_{r - 1}$ partitions $\mathbb{R}^2 \setminus \Gamma_{r - 1}$ into its bounded interior $\mathrm{int}(\widehat{\Omega}_{r - 1})$ and its unbounded exterior by the elementary parity-crossing polygonal Jordan curve theorem. At each boundary vertex $x = \phi(u)$ ($u \in \partial H_{r - 1}$), the six distinct cyclic facets of $\mathrm{conv}(S)$ incident to $x$ split into the $3$ (along a hexagon side) or $2$ (at a hexagon corner) facets already inside $\widehat{\Omega}_{r - 1}$ and the remaining $3$ or $4$ new facets of the $r$-th shell $H_r \setminus H_{r - 1}$, whose interiors are disjoint from $\widehat{\Omega}_{r - 1}$ and hence lie in the exterior of $\Gamma_{r - 1}$. If $\phi|_{H_r}$ failed to be injective, then either $\phi(w) \in \phi(\partial H_{r - 1})$ for some $w \in \partial H_r$ or $\phi(w_1) = \phi(w_2) = y$ for two distinct $w_1, w_2 \in \partial H_r$ (no interior vertex of $H_{r - 1}$ can be revisited because all six of its incident edges already lie in $\widehat{\Omega}_{r - 1}$). Choosing a minimal exterior pinch gives a simple closed polygon bounding a finite exterior pocket $U_{\mathrm{ext}} \subset \mathbb{R}^2 \setminus \widehat{\Omega}_{r - 1}$ (disjoint from the antipodal hemisphere since $\mathrm{diam}(\phi(H_r)) \le 1/200$) whose boundary consists of an arc of $\partial H_{r - 1}$ together with at most two new shell edges through the pinch vertex. Along the arc of $\partial H_{r - 1}$, each side vertex is incident to $k_b = 3$ exterior triangles ($3 - k_b = 0$) and each outward hexagon corner to $k_b = 4$ exterior triangles ($3 - k_b = -1$), while the two arc endpoints have $k_b \ge 2$ and the pinch vertex (if distinct) has $k_b \ge 1$, so $\sum_{b \in \partial U_{\mathrm{ext}}} (3 - k_b) \le 4$. Discrete Gauss--Bonnet (Euler's formula on the triangulated disk $U_{\mathrm{ext}}$) therefore gives
+\end{itemize}
+\begin{equation}\label{eq:45}
+\sum_{v \in U_{\mathrm{ext}}^\circ} \bigl(6 - \deg_G(v)\bigr) = 6 - \sum_{b \in \partial U_{\mathrm{ext}}} (3 - k_b) \ge 2.
+\end{equation}
+
+On the other hand, $U_{\mathrm{ext}}$ lies inside the convex hull of $\partial U_{\mathrm{ext}}$, so every vertex $v \in U_{\mathrm{ext}}^\circ$ satisfies $\|v - v_0\| \le 2 C_{\mathrm{edge}} R \ell_0(n)$. Tracking the Delone facets of $\mathrm{conv}(S)$ met by the shortest spherical geodesic from $v_0$ to $v$ bounds the graph distance by $\mathrm{dist}_G(v_0, v) \le M_{\mathrm{buf}} R$ for a universal constant $M_{\mathrm{buf}}$ depending only on $C_{\mathrm{edge}} / c_{\mathrm{sep}}$. Consequently every $v \in U_{\mathrm{ext}}^\circ$ belongs to $B_G(v_0, M_{\mathrm{buf}} R)$ and has $\deg_G(v) = 6$, making the left-hand side of \eqref{eq:45} vanish, a contradiction.
+
+By induction, $\phi : H_R \to B_G(v_0, R)$ is injective. Distinct undirected adjacent pairs $\{u_1, u_2\} \ne \{w_1, w_2\}$ in $H_R$ therefore map to distinct undirected edges $\{\phi(u_1), \phi(u_2)\} \ne \{\phi(w_1), \phi(w_2)\}$ of $G$ inside $B_G(v_0, R)$, establishing \eqref{eq:44}.
+\end{proof}
+
+\subsection{Greedy packing of $K'$ disjoint patches and proof of Theorems 1.5 and 1.1}\label{subsec:6.2}
+
+\begin{proof}[Proof of Theorem 1.5]
+Let $S \in \mathcal{I}_n$ be a maximum-volume configuration with $n \ge N_0$ (chosen sufficiently large in terms of the universal constants of Lemma 4.2), and put $G = G(S)$, $D = \{v \in S : \deg_G(v) \ne 6\}$, $K = |D|$, and $K' = \max(1, K)$. Observe that in fact $K \ge 4$ for every 3-connected planar triangulation (since $\sum_{v \in D} (6 - \deg_G(v)) = 12$ and $6 - \deg_G(v) \le 3$), so $K' = K \ge 4$. Assume $K \le c_0 n^{1/6}$ with a small universal constant $c_0 > 0$ specified below.
+
+By Lemma 4.2, every Euclidean chord length along an edge of $G$ is at most $C_{\mathrm{edge}} \ell_0(n)$, while distinct vertices are separated by at least $c_{\mathrm{sep}} \ell_0(n)$. Hence, for every vertex $v \in S$ and every integer $L \ge 1$, the graph ball $B_G(v, L)$ lies inside the Euclidean ball $B(v, C_{\mathrm{edge}} L \ell_0(n)) \cap S^2$, and volume packing in a spherical shell of thickness $\ell_0(n)$ provides a quadratic upper bound
+\begin{equation}\label{eq:46}
+|B_G(v, L)| \le C_{\mathrm{ball}} L^2 \qquad (\forall v \in S,\ \forall L \ge 1),
+\end{equation}
+
+for a universal constant $C_{\mathrm{ball}} \ge 1$ depending only on $C_{\mathrm{edge}} / c_{\mathrm{sep}}$; the bound \eqref{eq:46} is quadratic rather than exponential in $L$ because $G$ is Delone on $S^2$. Let $M_{\mathrm{buf}} \ge 2$ be the universal geodesic-to-graph buffer constant of Proposition 6.1, and choose the patch radius
+\begin{equation}\label{eq:47}
+R = \left\lfloor \alpha \sqrt{\frac{n}{K'}} \right\rfloor, \qquad \alpha = \min\left(\frac{1}{\sqrt{4 C_{\mathrm{ball}} (M_{\mathrm{buf}} + 2)^2}},\ \frac{1}{800 C_{\mathrm{edge}} \sqrt{8\pi / \sqrt{3}}}\right).
+\end{equation}
+
+Select inductively $K'$ vertices $v_1, \dots, v_{K'} \in S$ such that: (a) $\mathrm{dist}_G(v_j, D) > M_{\mathrm{buf}} R$ for each $1 \le j \le K'$, and (b) $\mathrm{dist}_G(v_i, v_j) > 2 R$ for all $1 \le i < j \le K'$. At step $j \in \{1, \dots, K'\}$, the forbidden set
+\begin{equation*}
+\mathcal{B}_{j - 1} = \bigcup_{z \in D} B_G(z, M_{\mathrm{buf}} R) \cup \bigcup_{i = 1}^{j - 1} B_G(v_i, 2 R)
+\end{equation*}
+
+has cardinality, by \eqref{eq:46} and \eqref{eq:47},
+\begin{equation*}
+|\mathcal{B}_{j - 1}| \le K \cdot C_{\mathrm{ball}} (M_{\mathrm{buf}} R)^2 + (j - 1) \cdot C_{\mathrm{ball}} (2 R)^2 \le K' C_{\mathrm{ball}} (M_{\mathrm{buf}}^2 + 4) R^2 \le \frac{n}{2} < n = |S|,
+\end{equation*}
+
+so there exists $v_j \in S \setminus \mathcal{B}_{j - 1}$. By (a), every $w \in B_G(v_j, M_{\mathrm{buf}} R)$ satisfies $\deg_G(w) = 6$; by (b), the $K'$ balls $B_G(v_1, R), \dots, B_G(v_{K'}, R)$ are pairwise vertex-disjoint.
+
+Set $s = \ell_0(n) = \sqrt{8\pi / (\sqrt{3}\,n)}$ and $M = \max(1, C_{\mathrm{edge}})$. Both scale hypotheses of Theorem 1.4 hold:
+\begin{itemize}
+\item By \eqref{eq:47} and $K' \ge 1$, $M R s \le M \alpha \sqrt{n} \cdot \sqrt{8\pi / (\sqrt{3}\,n)} \le 1/400$ (taking $\alpha \le (800 M \sqrt{8\pi / \sqrt{3}})^{-1}$).
+\item Since $K' \le c_0 n^{1/6}$ (and $n \ge N_0$ makes $\alpha \sqrt{n / K'} \ge 2$, so $R \ge \frac{1}{2}\alpha \sqrt{n / K'}$), one has
+\end{itemize}
+\begin{equation*}
+R^2 s \ge \frac{\alpha^2}{4} \frac{n}{K'} \sqrt{\frac{8\pi}{\sqrt{3}\,n}} \ge \frac{\alpha^2 \sqrt{8\pi / \sqrt{3}}}{4 c_0}\, n^{1/3} \ge 10^6 M,
+\end{equation*}
+
+provided $c_0$ is chosen small enough (or $N_0$ large enough so that $n^{1/3} \ge 4 \times 10^6 M c_0 / (\alpha^2 \sqrt{8\pi / \sqrt{3}})$).
+
+Therefore Proposition 6.1 and Theorem 1.4 apply to every patch $j = 1, \dots, K'$, yielding an orientation-preserving map $p_j : H_R \to S^2$ with
+\begin{equation}\label{eq:48}
+\frac{1}{2} \sum_{u \in B_G(v_j, R)} \sum_{\substack{w \in B_G(v_j, R) \\ w \sim u}} \left(\frac{\|u - w\|}{\ell_0(n)} - 1\right)^2 \ge \mathcal{E}_R(p_j; \ell_0(n)) \ge 10^{-13} R^6 \ell_0(n)^4.
+\end{equation}
+
+Because $B_G(v_1, R), \dots, B_G(v_{K'}, R)$ are pairwise disjoint, summing \eqref{eq:48} over $j = 1, \dots, K'$ and doubling gives
+\begin{equation*}
+\sum_{(u, w) :\, u \sim w} \left(\frac{\|u - w\|}{\ell_0(n)} - 1\right)^2 \ge 2 \times 10^{-13} K' R^6 \ell_0(n)^4 \ge 2 \times 10^{-13} K' \left(\frac{\alpha}{2}\right)^6 \frac{n^3}{(K')^3} \cdot \frac{64\pi^2}{3 n^2} = \frac{c_3 n}{(K')^2},
+\end{equation*}
+
+with $c_3 = \frac{2\pi^2}{3} \times 10^{-13} \alpha^6 > 0$. Substituting this lower bound into the coercive volume-deficit inequality \eqref{eq:7} of Theorem 1.3(2) produces \eqref{eq:11} with $c_{\mathrm{el}} = c_{\mathrm{str}} c_3 > 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.1]
+Let $C_{\mathrm{up}} > 0$ be the constant of Theorem 1.3(1) and $c_0, c_{\mathrm{el}}, C_{\mathrm{rem}}, N_0$ the constants of Theorem 1.5, and set
+\begin{equation*}
+c = \min\left(c_0,\ \sqrt{\frac{c_{\mathrm{el}}}{2 C_{\mathrm{up}}}}\right) > 0.
+\end{equation*}
+
+Enlarge $N_0 \ge 14$ so that $C_{\mathrm{rem}} / n^2 \le C_{\mathrm{up}} / n^{4/3}$ (that is, $n^{2/3} \ge C_{\mathrm{rem}} / C_{\mathrm{up}}$) and $c\, n^{1/6} > 24$ for all $n \ge N_0$. Let $n \ge N_0$ and let $S \in \mathcal{I}_n$ maximize $V(S)$, putting $G = G(S)$ and $K = D(G)$. First, $K \ge c\, n^{1/6}$ holds. If $K > c_0 n^{1/6}$, this holds since $c \le c_0$. If $K \le c_0 n^{1/6}$, put $K' = \max(1, K)$; combining Theorem 1.5 with $\Delta(S) \le \Delta(T_n) \le C_{\mathrm{FT}}/n + C_{\mathrm{up}}/n^{4/3}$ from Theorem 1.3(1) gives
+\begin{equation*}
+\frac{c_{\mathrm{el}}}{n (K')^2} \le \frac{C_{\mathrm{up}}}{n^{4/3}} + \frac{C_{\mathrm{rem}}}{n^2} \le \frac{2 C_{\mathrm{up}}}{n^{4/3}} \implies K' \ge \sqrt{\frac{c_{\mathrm{el}}}{2 C_{\mathrm{up}}}}\, n^{1/6} \ge c\, n^{1/6}.
+\end{equation*}
+
+Since $c\, n^{1/6} > 24 > 1$, it follows that $K' = K$, proving $D(G) \ge c\, n^{1/6}$.
+
+Next, partition $D = \{u \in S : \deg_G(u) \ne 6\}$ into the disjoint sets $D_- = \{u \in S : \deg_G(u) \le 5\}$ and $D_+ = \{u \in S : \deg_G(u) \ge 7\}$, so $D_-(G) + D_+(G) = D(G) \ge c\, n^{1/6}$. Rewrite Euler's identity $\sum_{u \in S} \deg_G(u) + 12 = 6n$ as the discrete Gauss--Bonnet charge balance
+\begin{equation}\label{eq:49}
+\sum_{u \in D_-} \bigl(6 - \deg_G(u)\bigr) = 12 + \sum_{u \in D_+} \bigl(\deg_G(u) - 6\bigr).
+\end{equation}
+
+Since $3 \le \deg_G(u) \le 5$ on $D_-$ (giving $1 \le 6 - \deg_G(u) \le 3$) and $7 \le \deg_G(u) \le \Delta_{\max}$ on $D_+$ (by Lemma 4.2(3), giving $1 \le \deg_G(u) - 6 \le M_+$ with $M_+ = \max(1, \Delta_{\max} - 6)$), equation \eqref{eq:49} implies both
+\begin{equation*}
+D_+(G) < 12 + D_+(G) \le 3 D_-(G) \qquad \text{and} \qquad D_-(G) \le 12 + M_+ D_+(G).
+\end{equation*}
+
+From the first inequality, $c\, n^{1/6} \le D_-(G) + D_+(G) \le 4 D_-(G)$, so $D_-(G) \ge \frac{c}{4} n^{1/6}$. From the second inequality and $12 < \frac{c}{2} n^{1/6}$, one obtains $c\, n^{1/6} \le 12 + (M_+ + 1) D_+(G) \le \frac{c}{2} n^{1/6} + (M_+ + 1) D_+(G)$, so $D_+(G) \ge \frac{c}{2(M_+ + 1)} n^{1/6}$. This establishes \eqref{eq:5} with $c_- = c / 4 > 0$ and $c_+ = c / (2(M_+ + 1)) > 0$.
+
+Finally, if $G = G(S)$ were medial for some $n \ge N_0 \ge 14$, then every vertex of $G$ would have valence $5$ or $6$, forcing $D_+(G) = 0$ (and $D_-(G) = 12$), contradicting $D_+(G) \ge c_+ n^{1/6} > 0$. By Theorem 1.2, since $n \ge 14$, $G(S)$ also fails to satisfy $\mathrm{HasExtremalMinValence}$. Fixing $n = N_0 \ge 4$ and picking a maximizer $S_{N_0} \in \mathcal{I}_{N_0}$ from Proposition 4.1 provides a counterexample to the universal statement of OEIS A339546 \cite{ref19}.
+\end{proof}
+
+\begin{remark}[Open refinement on the threshold and exact defect growth]\label{thm:6.2}
+Theorem 1.1 proves $D_-(G(S_n)) = \Omega(n^{1/6})$ and $D_+(G(S_n)) = \Omega(n^{1/6})$ for all sufficiently large $n$. Determining the exact smallest $n$ for which a maximum-volume inscribed polyhedron fails to be medial (with Pfoertner's numerical candidate suggesting $n = 33$ \cite{ref18}) and determining the sharp asymptotic growth rate of $D(G(S_n))$ as $n \to \infty$ (compare the Bowick--Nelson--Travesset linear scar scaling $\Theta(n^{1/2})$ for Thomson interactions \cite{ref4} and the $O(n^{1/4})$ defect upper bound on the flat hexagonal torus \cite{ref20}) remain appealing open problems.
+\end{remark}
+
+\section{Formal Verification Overview}\label{sec:7}
+
+The complete formalization is contained in the standalone formal module \texttt{OeisA339546.lean} in namespace \texttt{OeisA339546}, relying solely on standard classical axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}) and zero unproved assertions.
+
+\subsection{Core definitions}\label{subsec:7.1}
+
+\begin{itemize}\raggedright
+\item Inscribed configurations, convex-hull volume, volume deficit, Fejes T\'oth constant $C_{\mathrm{FT}} = 4\pi^2/\sqrt{3}$, edge scale $\ell_0(n) = \sqrt{8\pi/(\sqrt{3}\,n)}$, and maximizers: \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L14}{\texttt{Is\allowbreak In\allowbreak scribed\allowbreak Point\allowbreak Set}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L18}{\texttt{poly\allowbreak Vol\allowbreak ume}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L22}{\texttt{unit\allowbreak Ball\allowbreak Vol\allowbreak ume}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L26}{\texttt{vol\allowbreak ume\allowbreak Defi\allowbreak cit}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L30}{\texttt{fe\allowbreak jes\allowbreak Toth\allowbreak Con\allowbreak stant}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L34}{\texttt{hex\allowbreak Edge\allowbreak Scale}}, and \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L39}{\texttt{Is\allowbreak Max\allowbreak Vol\allowbreak ume\allowbreak In\allowbreak scribed}}.
+\item Exposed edges, 1-skeleton graphs, vertex valences, minimum valence and multiplicity, 3-connectivity, genus-0 triangular rotation systems, OEIS A339546 minimum-valence extremality, OEIS A081621 mediality, and defect counts: \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L45}{\texttt{Is\allowbreak Ex\allowbreak posed\allowbreak Edge}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L52}{\texttt{one\allowbreak Skele\allowbreak ton}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L60}{\texttt{ver\allowbreak tex\allowbreak De\allowbreak gree}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L64}{\texttt{min\allowbreak Va\allowbreak lence}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L68}{\texttt{min\allowbreak Va\allowbreak lence\allowbreak Count}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L73}{\texttt{Is\allowbreak Three\allowbreak Con\allowbreak nected}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L82}{\texttt{Is\allowbreak Three\allowbreak Con\allowbreak nected\allowbreak Pla\allowbreak nar\allowbreak Triangu\allowbreak lation}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L96}{\texttt{Has\allowbreak Ex\allowbreak tremal\allowbreak Min\allowbreak Va\allowbreak lence}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L105}{\texttt{Is\allowbreak Me\allowbreak dial\allowbreak Triangu\allowbreak lation}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L112}{\texttt{non\allowbreak Hex\allowbreak De\allowbreak fect\allowbreak Count}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L116}{\texttt{low\allowbreak Va\allowbreak lence\allowbreak De\allowbreak fect\allowbreak Count}}, and \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L120}{\texttt{high\allowbreak Va\allowbreak lence\allowbreak De\allowbreak fect\allowbreak Count}}.
+\item Triangular lattice geometry, oriented unit lattice triangles, scalar triple product, orientation-preserving sphere maps $H_R \to S^2$, and quadratic edge-strain energy $\mathcal{E}_R(p; s)$: \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L125}{\texttt{hex\allowbreak Norm}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L129}{\texttt{hex\allowbreak Ball}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L134}{\texttt{Hex\allowbreak Adj}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L138}{\texttt{Is\allowbreak Hex\allowbreak Pos\allowbreak Tri\allowbreak angle}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L143}{\texttt{tri\allowbreak ple\allowbreak Prod\allowbreak uct}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L151}{\texttt{Is\allowbreak Ori\allowbreak ented\allowbreak Hex\allowbreak Sphere\allowbreak Map}}, and \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L158}{\texttt{hex\allowbreak Strain\allowbreak En\allowbreak ergy}}.
+\end{itemize}
+
+\subsection{Main verified theorems}\label{subsec:7.2}
+
+\begin{itemize}\raggedright
+\item Combinatorial equivalence (Lemma 2.2, Proposition 2.3, and Theorem 1.2): \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L197}{\texttt{eu\allowbreak ler\_\allowbreak min\allowbreak Va\allowbreak lence\_\allowbreak bound}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L539}{\texttt{ex\allowbreak ists\_\allowbreak me\allowbreak dial\_\allowbreak triangu\allowbreak lation}}, and \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L785}{\texttt{has\allowbreak Ex\allowbreak tremal\allowbreak Min\allowbreak Va\allowbreak lence\_\allowbreak iff\_\allowbreak is\allowbreak Me\allowbreak dial}}.
+\item Seam-free two-scale $O(n^{-4/3})$ upper bound (Theorem 1.3(1)): \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L1866}{\texttt{ex\allowbreak ists\_\allowbreak in\allowbreak scribed\_\allowbreak vol\allowbreak ume\allowbreak Defi\allowbreak cit\_\allowbreak up\allowbreak per\_\allowbreak bound}}.
+\item Existence of maximizers, 3-connected planar triangulation structure, coercive quadratic edge-strain lower bound, and two-sided $O(n^{-4/3})$ asymptotic (Proposition 4.1 and Theorem 1.3(2)): \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L2784}{\texttt{ex\allowbreak ists\_\allowbreak max\allowbreak Vol\allowbreak ume\allowbreak In\allowbreak scribed}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L3343}{\texttt{max\allowbreak Vol\allowbreak ume\allowbreak In\allowbreak scribed\_\allowbreak one\allowbreak Skele\allowbreak ton\_\allowbreak pla\allowbreak nar\allowbreak Triangu\allowbreak lation}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L4495}{\texttt{max\allowbreak Vol\allowbreak ume\allowbreak In\allowbreak scribed\_\allowbreak coer\allowbreak cive\_\allowbreak vol\allowbreak ume\allowbreak Defi\allowbreak cit\_\allowbreak low\allowbreak er\_\allowbreak bound}}, and \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L4507}{\texttt{max\allowbreak Vol\allowbreak ume\allowbreak In\allowbreak scribed\_\allowbreak fe\allowbreak jes\allowbreak Toth\_\allowbreak asymp\allowbreak totic}}.
+\item Quantitative nonlinear discrete Gauss Theorema Egregium on $H_R \to S^2$ (Theorem 1.4): \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L6010}{\texttt{dis\allowbreak crete\_\allowbreak gauss\_\allowbreak theo\allowbreak rema\_\allowbreak egre\allowbreak gium}}.
+\item Defect-controlled elastic lower bound, $\Omega(n^{1/6})$ non-hexagonal and two-sided defect-scar bounds, asymptotic disproof of mediality and A339546 minimum-valence extremality, and universal counterexample (Theorems 1.5 and 1.1): \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L7297}{\texttt{max\allowbreak Vol\allowbreak ume\allowbreak In\allowbreak scribed\_\allowbreak de\allowbreak fect\_\allowbreak en\allowbreak ergy\_\allowbreak low\allowbreak er\_\allowbreak bound}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L7312}{\texttt{max\allowbreak Vol\allowbreak ume\allowbreak In\allowbreak scribed\_\allowbreak non\allowbreak Hex\allowbreak De\allowbreak fect\_\allowbreak low\allowbreak er\_\allowbreak bound}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L7321}{\texttt{max\allowbreak Vol\allowbreak ume\allowbreak In\allowbreak scribed\_\allowbreak two\_\allowbreak sid\allowbreak ed\_\allowbreak de\allowbreak fect\_\allowbreak scars}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L7331}{\texttt{eventu\allowbreak ally\_\allowbreak not\_\allowbreak is\allowbreak Me\allowbreak dial\allowbreak Triangu\allowbreak lation\_\allowbreak max\allowbreak Vol\allowbreak ume\allowbreak In\allowbreak scribed}}, \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L7354}{\texttt{eventu\allowbreak ally\_\allowbreak not\_\allowbreak has\allowbreak Ex\allowbreak tremal\allowbreak Min\allowbreak Va\allowbreak lence\_\allowbreak max\allowbreak Vol\allowbreak ume\allowbreak In\allowbreak scribed}}, and \href{https://github.com/shubhamphal/oeis-a339546/blob/main/OeisA339546.lean#L7364}{\texttt{not\_\allowbreak for\allowbreak all\_\allowbreak max\allowbreak Vol\allowbreak ume\allowbreak In\allowbreak scribed\_\allowbreak has\allowbreak Ex\allowbreak tremal\allowbreak Min\allowbreak Va\allowbreak lence}}.
+\end{itemize}
+
+\FloatBarrier
+\begin{thebibliography}{99}
+
+\bibitem{ref1}
+M. L. Balinski, \emph{On the graph structure of convex polyhedra in $n$-space}, Pacific J. Math. \textbf{11} (1961), no.~2, 431--434. \url{https://doi.org/10.2140/pjm.1961.11.431}
+
+\bibitem{ref2}
+Joel D. Berman and Kit Hanes, \emph{Volumes of polyhedra inscribed in the unit sphere in $E^3$}, Math. Ann. \textbf{188} (1970), no.~1, 78--84. \url{https://doi.org/10.1007/BF01435416}
+
+\bibitem{ref3}
+K\'aroly B\"or\"oczky, Jr. and Monika Ludwig, \emph{Approximation of convex bodies and a momentum lemma for power diagrams}, Monatsh. Math. \textbf{127} (1999), no.~2, 101--110. \url{https://doi.org/10.1007/s006050050026}
+
+\bibitem{ref4}
+Mark J. Bowick, David R. Nelson, and Alex Travesset, \emph{Interacting topological defects on frozen topographies}, Phys. Rev. B \textbf{62} (2000), no.~13, 8738--8751. \url{https://doi.org/10.1103/PhysRevB.62.8738}
+
+\bibitem{ref5}
+G. Brinkmann and Brendan D. McKay, \emph{Construction of planar triangulations with minimum degree $5$}, Discrete Math. \textbf{301} (2005), no.~2--3, 147--163. \url{https://doi.org/10.1016/j.disc.2005.06.019}
+
+\bibitem{ref6}
+L\'aszl\'o Fejes T\'oth, \emph{Approximation by polygons and polyhedra}, Bull. Amer. Math. Soc. \textbf{54} (1948), no.~4, 431--438. \url{https://doi.org/10.1090/S0002-9904-1948-09022-X}
+
+\bibitem{ref7}
+L\'aszl\'o Fejes T\'oth, \emph{Lagerungen in der Ebene auf der Kugel und im Raum}, 2nd ed., Grundlehren Math. Wiss., vol.~65, Springer, Berlin, 1972. \url{https://doi.org/10.1007/978-3-642-65234-9}
+
+\bibitem{ref8}
+P. Finsler and H. Hadwiger, \emph{Einige Relationen im Dreieck}, Comment. Math. Helv. \textbf{10} (1937), no.~1, 316--326. \url{https://doi.org/10.1007/BF01214300}
+
+\bibitem{ref9}
+Michael Goldberg, \emph{The isoperimetric problem for polyhedra}, Tohoku Math. J. \textbf{40} (1935), 226--236. \url{https://zbmath.org/3016051}
+
+\bibitem{ref10}
+Donald W. Grace, \emph{Search for largest polyhedra}, Math. Comp. \textbf{17} (1963), no.~82, 197--199. \url{https://doi.org/10.1090/S0025-5718-63-99183-X}
+
+\bibitem{ref11}
+Peter M. Gruber, \emph{Asymptotic estimates for best and stepwise approximation of convex bodies. I}, Forum Math. \textbf{5} (1993), no.~3, 281--297. \url{https://doi.org/10.1515/form.1993.5.281}
+
+\bibitem{ref12}
+Peter M. Gruber, \emph{Optimal configurations of finite sets in Riemannian $2$-manifolds}, Geom. Dedicata \textbf{84} (2001), no.~1--3, 271--320. \url{https://doi.org/10.1023/A:1010358407868}
+
+\bibitem{ref13}
+Steven Hoehner, \emph{On maximum volume polytopes inscribed in the sphere}, arXiv preprint arXiv:2611.10777 (2026). \url{https://arxiv.org/abs/2611.10777}
+
+\bibitem{ref14}
+Steven Hoehner and Jeff Ledford, \emph{The maximum volume polytope with nine vertices inscribed in the sphere}, arXiv preprint arXiv:2608.04392 (2026). \url{https://arxiv.org/abs/2608.04392}
+
+\bibitem{ref15}
+\'Akos G. Horv\'ath and Zsolt L\'angi, \emph{Maximum volume polytopes inscribed in the unit sphere}, Monatsh. Math. \textbf{181} (2016), no.~2, 341--354. \url{https://doi.org/10.1007/s00605-016-0949-2}
+
+\bibitem{ref16}
+Bojan Mohar and Carsten Thomassen, \emph{Graphs on Surfaces}, Johns Hopkins Stud. Math. Sci., Johns Hopkins Univ. Press, Baltimore, MD, 2001. \url{https://doi.org/10.56021/9780801866890}
+
+\bibitem{ref17}
+Nobuaki Mutoh, \emph{The polyhedra of maximal volume inscribed in the unit sphere and of minimal volume circumscribed about the unit sphere}, Discrete and Computational Geometry (JCDCG 2002), Lecture Notes in Comput. Sci., vol.~2866, Springer, Berlin, 2003, pp.~204--214. \url{https://doi.org/10.1007/978-3-540-44400-8_22}
+
+\bibitem{ref18}
+Hugo Pfoertner, \emph{Entry A081621 in The On-Line Encyclopedia of Integer Sequences}, March 24, 2003. \url{https://oeis.org/A081621}
+
+\bibitem{ref19}
+Hugo Pfoertner, \emph{Entry A339546 in The On-Line Encyclopedia of Integer Sequences}, December 8, 2020. \url{https://oeis.org/A339546}
+
+\bibitem{ref20}
+Jack Edward Tisdell, Rustum Choksi, and Xin Yang Lu, \emph{On the number of defects in optimal quantizers on closed surfaces: the hexagonal torus}, Discrete Comput. Geom. \textbf{76} (2026), no.~2, 1082--1110. \url{https://doi.org/10.1007/s00454-025-00811-9}
+
+\end{thebibliography}
+
+\end{document}

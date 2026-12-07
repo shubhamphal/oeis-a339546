@@ -1,0 +1,27 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OeisA339546.euler_minValence_bound",
+    "OeisA339546.exists_medial_triangulation",
+    "OeisA339546.hasExtremalMinValence_iff_isMedial",
+    "OeisA339546.exists_inscribed_volumeDeficit_upper_bound",
+    "OeisA339546.exists_maxVolumeInscribed",
+    "OeisA339546.maxVolumeInscribed_oneSkeleton_planarTriangulation",
+    "OeisA339546.maxVolumeInscribed_coercive_volumeDeficit_lower_bound",
+    "OeisA339546.maxVolumeInscribed_fejesToth_asymptotic",
+    "OeisA339546.discrete_gauss_theorema_egregium",
+    "OeisA339546.maxVolumeInscribed_defect_energy_lower_bound",
+    "OeisA339546.maxVolumeInscribed_nonHexDefect_lower_bound",
+    "OeisA339546.maxVolumeInscribed_two_sided_defect_scars",
+    "OeisA339546.eventually_not_isMedialTriangulation_maxVolumeInscribed",
+    "OeisA339546.eventually_not_hasExtremalMinValence_maxVolumeInscribed",
+    "OeisA339546.not_forall_maxVolumeInscribed_hasExtremalMinValence"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

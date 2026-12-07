@@ -1,0 +1,364 @@
+version: "v0.4"
+
+project:
+  name: "oeis-a339546"
+  description: >-
+    Lean 4 formalization disproving both Hugo Pfoertner's OEIS A339546 extremal
+    minimum-valence conjecture (2020) and the classical Goldberg (1935), Grace
+    (1963), and Berman-Hanes (1970) mediality conjecture (OEIS A081621) for
+    maximum-volume n-vertex polyhedra inscribed in the unit sphere S^2 in R^3.
+    Establishes exact equivalence between OEIS A339546 minimum-valence
+    extremality and mediality for n = 12 and all n >= 14, a quantitative
+    two-sided Fejes Toth volume-deficit asymptotic (4 * pi / 3 - polyVolume S)
+    = (4 * pi^2 / sqrt(3)) / n + O(n^(-4/3)) together with a coercive
+    Finsler-Hadwiger quadratic edge-strain lower bound and Delone regularity, a
+    quantitative nonlinear discrete Gauss Theorema Egregium on
+    orientation-preserving maps from hexagonal lattice balls into S^2, a
+    defect-controlled elastic lower bound c_el / (n * max(1, K)^2), and
+    two-sided Bowick-Nelson-Travesset Omega(n^(1/6)) lower bounds on both
+    low-valence (<= 5) and high-valence (>= 7) vertices of the 1-skeleton of
+    every maximum-volume inscribed n-vertex polyhedron for all sufficiently
+    large n.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv:
+    - "math.MG"
+    - "math.CO"
+    - "math.DG"
+  msc2020:
+    - "52A40"
+    - "52B10"
+    - "05C10"
+    - "52C05"
+    - "53A70"
+
+sources:
+  - type: "original-proof"
+    title: "Topological Defect Scars in Maximum-Volume Inscribed Polyhedra and a Disproof of the Extremal Minimum-Valence Conjecture"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    location: "paper/oeis_a339546.pdf"
+    relationship: "other"
+    note: >-
+      Companion paper bundled at paper/oeis_a339546.tex and
+      paper/oeis_a339546.pdf containing complete proofs and line-anchored
+      correspondence to OeisA339546.lean.
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - id: "https://oeis.org/A339546"
+    type: "web"
+    title: "Entry A339546 in The On-Line Encyclopedia of Integer Sequences"
+    authors:
+      - "Hugo Pfoertner"
+    location: "https://oeis.org/A339546"
+    relationship: "background"
+    note: >-
+      On-Line Encyclopedia of Integer Sequences entry A339546 (December 8,
+      2020), conjecturing that the 1-skeleton of every maximum-volume polyhedron
+      inscribed in a sphere maximizes minimum vertex valence and minimizes the
+      multiplicity of that minimum valence among 3-connected planar
+      triangulations; refuted for all sufficiently large n in OeisA339546.
+    author_endorsement: "not-contacted"
+  - id: "https://oeis.org/A081621"
+    type: "web"
+    title: "Entry A081621 in The On-Line Encyclopedia of Integer Sequences"
+    authors:
+      - "Hugo Pfoertner"
+    location: "https://oeis.org/A081621"
+    relationship: "background"
+    note: >-
+      On-Line Encyclopedia of Integer Sequences entry A081621 (March 24, 2003),
+      recording the mediality conjecture for maximum-volume polyhedra inscribed
+      in the unit sphere; refuted for all sufficiently large n in
+      OeisA339546.eventually_not_isMedialTriangulation_maxVolumeInscribed.
+    author_endorsement: "not-contacted"
+  - id: "https://zbmath.org/3016051"
+    type: "article"
+    title: "The isoperimetric problem for polyhedra"
+    authors:
+      - "Michael Goldberg"
+    location: "https://zbmath.org/3016051"
+    relationship: "background"
+    note: >-
+      Tohoku Mathematical Journal 40 (1935), 226-236: introduced medial
+      polyhedra in the study of extremal polyhedral problems.
+    author_endorsement: "not-contacted"
+  - id: "https://doi.org/10.1090/S0002-9904-1948-09022-X"
+    type: "article"
+    title: "Approximation by polygons and polyhedra"
+    authors:
+      - "Laszlo Fejes Toth"
+    location: "https://doi.org/10.1090/S0002-9904-1948-09022-X"
+    relationship: "background"
+    note: >-
+      Bulletin of the American Mathematical Society 54 (1948), no. 4, 431-438:
+      leading asymptotic volume deficit (4 * pi^2 / sqrt(3)) / n for polyhedra
+      inscribed in the unit sphere.
+    author_endorsement: "not-contacted"
+  - id: "https://doi.org/10.1090/S0025-5718-63-99183-X"
+    type: "article"
+    title: "Search for largest polyhedra"
+    authors:
+      - "Donald W. Grace"
+    location: "https://doi.org/10.1090/S0025-5718-63-99183-X"
+    relationship: "background"
+    note: >-
+      Mathematics of Computation 17 (1963), no. 82, 197-199: posed the
+      mediality conjecture for maximum-volume polyhedra inscribed in the unit
+      sphere.
+    author_endorsement: "not-contacted"
+  - id: "https://doi.org/10.1007/BF01435416"
+    type: "article"
+    title: "Volumes of polyhedra inscribed in the unit sphere in E^3"
+    authors:
+      - "Joel D. Berman"
+      - "Kit Hanes"
+    location: "https://doi.org/10.1007/BF01435416"
+    relationship: "background"
+    note: >-
+      Mathematische Annalen 188 (1970), no. 1, 78-84: simpliciality of
+      maximum-volume inscribed polyhedra, small-n maximizers, and analysis of
+      medial triangulations.
+    author_endorsement: "not-contacted"
+  - id: "https://doi.org/10.1103/PhysRevB.62.8738"
+    type: "article"
+    title: "Interacting topological defects on frozen topographies"
+    authors:
+      - "Mark J. Bowick"
+      - "David R. Nelson"
+      - "Alex Travesset"
+    location: "https://doi.org/10.1103/PhysRevB.62.8738"
+    relationship: "background"
+    note: >-
+      Physical Review B 62 (2000), no. 13, 8738-8751: continuum elasticity
+      theory of topological defect scars on positively curved spherical
+      triangulations.
+    author_endorsement: "not-contacted"
+
+status:
+  scope: "complete"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: >-
+        Gemini multi-agent system performing proof construction, Lean 4
+        formalization against Mathlib, kernel and axiom verification,
+        comparator checking, and AMS paper preparation.
+
+fidelity:
+  divergences: ""
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: >-
+    Verified with zero sorry declarations, strict Mathlib standard linter
+    cleanliness, standard Lean axioms only (propext, Classical.choice,
+    Quot.sound), and independent comparator verification of all 15 exported
+    theorems against Challenge.lean.
+
+alignment:
+  namespace: "OeisA339546"
+  entrypoints:
+    - "OeisA339546.lean"
+    - "Challenge.lean"
+    - "Solution.lean"
+  definitions:
+    - lean: "OeisA339546.IsInscribedPointSet"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.1; Section 7.1)"
+      note: "OeisA339546.lean:L14. Finite n-point subset S of the unit sphere S^2 in R^3 (S.card = n and ||x|| = 1 for all x in S)."
+    - lean: "OeisA339546.polyVolume"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.1, eq. (1))"
+      note: "OeisA339546.lean:L18. Three-dimensional Euclidean volume of convexHull R S in R^3."
+    - lean: "OeisA339546.unitBallVolume"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.1)"
+      note: "OeisA339546.lean:L22. Three-dimensional Euclidean volume 4 * pi / 3 of the unit ball in R^3."
+    - lean: "OeisA339546.volumeDeficit"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.1, eq. (1))"
+      note: "OeisA339546.lean:L26. Volume deficit 4 * pi / 3 - polyVolume S of an inscribed polyhedron relative to the unit ball."
+    - lean: "OeisA339546.fejesTothConstant"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.1, eq. (2))"
+      note: "OeisA339546.lean:L30. Leading Fejes Toth-Gruber asymptotic volume-deficit constant 4 * pi^2 / sqrt(3)."
+    - lean: "OeisA339546.hexEdgeScale"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.2, eq. (4))"
+      note: "OeisA339546.lean:L34. Ideal equilateral edge-length scale sqrt(8 * pi / (sqrt(3) * n)) on the unit sphere."
+    - lean: "OeisA339546.IsMaxVolumeInscribed"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.1)"
+      note: "OeisA339546.lean:L39. Predicate that an n-point subset S of S^2 attains the maximum convex-hull volume among all n-point subsets of S^2."
+    - lean: "OeisA339546.IsExposedEdge"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 4.1; Section 7.1)"
+      note: "OeisA339546.lean:L45. Exposed 1-face (edge) relation on distinct vertices x, y of convexHull R S cut out by a supporting half-space."
+    - lean: "OeisA339546.oneSkeleton"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.1; Section 4.1)"
+      note: "OeisA339546.lean:L52. SimpleGraph on S formed by the exposed edges (1-skeleton) of convexHull R S."
+    - lean: "OeisA339546.vertexDegree"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.1; Section 2)"
+      note: "OeisA339546.lean:L60. Valence (degree) of a vertex u in a finite simple graph G."
+    - lean: "OeisA339546.minValence"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.1; Section 2)"
+      note: "OeisA339546.lean:L64. Minimum vertex valence across a finite simple graph G."
+    - lean: "OeisA339546.minValenceCount"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.1; Section 2)"
+      note: "OeisA339546.lean:L68. Multiplicity of the minimum vertex valence in a finite simple graph G."
+    - lean: "OeisA339546.IsThreeConnected"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 2.1)"
+      note: "OeisA339546.lean:L73. Vertex 3-connectivity of a finite simple graph G (|V| >= 4 and connected after removing at most 2 vertices)."
+    - lean: "OeisA339546.IsThreeConnectedPlanarTriangulation"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 2.1)"
+      note: "OeisA339546.lean:L82. 3-connected planar triangulation presented by a genus-0 oriented triangular rotation system with single-orbit vertex stars and Euler identity 2 |E| + 12 = 6 |V|."
+    - lean: "OeisA339546.HasExtremalMinValence"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.1; Section 2.1)"
+      note: "OeisA339546.lean:L96. OEIS A339546 extremal minimum-valence predicate: 3-connected planar triangulation maximizing minValence and, subject to that maximum, minimizing minValenceCount."
+    - lean: "OeisA339546.IsMedialTriangulation"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.1; Section 2.2, eq. (13))"
+      note: "OeisA339546.lean:L105. Goldberg-Grace-Berman-Hanes mediality predicate (OEIS A081621): 3-connected planar triangulation whose vertex degrees lie in [floor(6 - 12/|V|), ceil(6 - 12/|V|)]."
+    - lean: "OeisA339546.nonHexDefectCount"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.2, eq. (3))"
+      note: "OeisA339546.lean:L112. Total count of non-hexagonal vertices (valence != 6) in a finite simple graph G."
+    - lean: "OeisA339546.lowValenceDefectCount"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.2, eq. (3))"
+      note: "OeisA339546.lean:L116. Count of positively curved defects (vertices of valence <= 5) in a finite simple graph G."
+    - lean: "OeisA339546.highValenceDefectCount"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.2, eq. (3))"
+      note: "OeisA339546.lean:L120. Count of negatively curved defects (vertices of valence >= 7) in a finite simple graph G."
+    - lean: "OeisA339546.hexNorm"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.2; Section 5.1)"
+      note: "OeisA339546.lean:L125. Graph distance from the origin in the six-neighbor planar triangular lattice on Z^2."
+    - lean: "OeisA339546.hexBall"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.2; Section 5.1)"
+      note: "OeisA339546.lean:L129. Finite hexagonal lattice ball H_R of graph radius R around (0, 0) in Z^2."
+    - lean: "OeisA339546.HexAdj"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.2; Section 5.1)"
+      note: "OeisA339546.lean:L134. Six-neighbor adjacency relation hexNorm(v - u) = 1 of the triangular lattice on Z^2."
+    - lean: "OeisA339546.IsHexPosTriangle"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 5.1)"
+      note: "OeisA339546.lean:L138. Positively oriented unit lattice triangles (u, u + (1, 0), u + (1, 1)) and (u, u + (1, 1), u + (0, 1))."
+    - lean: "OeisA339546.tripleProduct"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 5.1)"
+      note: "OeisA339546.lean:L143. Three-dimensional Euclidean scalar triple product det(a, b, c) on R^3."
+    - lean: "OeisA339546.IsOrientedHexSphereMap"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.2; Section 5.1)"
+      note: "OeisA339546.lean:L151. Orientation-preserving discrete map p : H_R -> S^2 with strictly positive scalar triple product on every positively oriented unit lattice triangle in H_R."
+    - lean: "OeisA339546.hexStrainEnergy"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Section 1.2, eq. (9))"
+      note: "OeisA339546.lean:L158. Discrete quadratic edge-strain energy (1/2) * sum_{{u, v} in E(H_R)} (||p(u) - p(v)|| / s - 1)^2 at reference edge length s."
+  statements:
+    - lean: "OeisA339546.euler_minValence_bound"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Lemma 2.2; Section 2.1)"
+      status: "proved"
+      note: "OeisA339546.lean:L197. For every 3-connected planar triangulation G, minValence G <= 5; if minValence G = 5, then minValenceCount G >= 12, with equality if and only if every vertex degree lies in {5, 6}."
+    - lean: "OeisA339546.exists_medial_triangulation"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Proposition 2.3; Section 2.2)"
+      status: "proved"
+      note: "OeisA339546.lean:L539. Existence of a medial 3-connected planar triangulation on n vertices (with minValence = 5 and minValenceCount = 12) for n = 12 and every n >= 14."
+    - lean: "OeisA339546.hasExtremalMinValence_iff_isMedial"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Theorem 1.2; Section 2.2)"
+      status: "proved"
+      note: "OeisA339546.lean:L785. Exact equivalence between OEIS A339546 minimum-valence extremality (HasExtremalMinValence) and Goldberg-Grace-Berman-Hanes mediality (IsMedialTriangulation, OEIS A081621) for |V| = 12 and all |V| >= 14."
+    - lean: "OeisA339546.exists_inscribed_volumeDeficit_upper_bound"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Theorem 1.3(1); Section 3)"
+      status: "proved"
+      note: "OeisA339546.lean:L1866. Seam-free two-scale Voronoi-Delone hexagonal upper bound: for every n >= 4 there exists an n-point inscribed set T with volumeDeficit T <= fejesTothConstant / n + C_up / n^(4/3)."
+    - lean: "OeisA339546.exists_maxVolumeInscribed"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Proposition 4.1; Section 4.1)"
+      status: "proved"
+      note: "OeisA339546.lean:L2784. Compactness existence and strict volume positivity of maximum-volume n-point configurations inscribed in S^2 for every n >= 4."
+    - lean: "OeisA339546.maxVolumeInscribed_oneSkeleton_planarTriangulation"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Proposition 4.1; Section 4.1)"
+      status: "proved"
+      note: "OeisA339546.lean:L3343. For every n >= 4 and every maximum-volume inscribed n-point set S, oneSkeleton S is a 3-connected planar triangulation."
+    - lean: "OeisA339546.maxVolumeInscribed_coercive_volumeDeficit_lower_bound"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Theorem 1.3(2), eq. (7); Section 4.2)"
+      status: "proved"
+      note: "OeisA339546.lean:L4495. Coercive Finsler-Hadwiger lower bound on volumeDeficit S capturing the sum of squared relative edge-length deviations from hexEdgeScale n across all directed 1-skeleton edges up to O(1 / n^2)."
+    - lean: "OeisA339546.maxVolumeInscribed_fejesToth_asymptotic"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Theorem 1.3(2), eq. (8); Section 4.2)"
+      status: "proved"
+      note: "OeisA339546.lean:L4507. Quantitative two-sided Fejes Toth asymptotic |volumeDeficit S - fejesTothConstant / n| <= C / n^(4/3) for all n >= 4 and all maximum-volume inscribed S."
+    - lean: "OeisA339546.discrete_gauss_theorema_egregium"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Theorem 1.4; Section 5)"
+      status: "proved"
+      note: "OeisA339546.lean:L6010. Quantitative nonlinear discrete Gauss Theorema Egregium: every orientation-preserving map p : H_R -> S^2 with edge lengths <= M * s (1 <= M <= R^2 * s / 10^6, M * R * s <= 1 / 400) has hexStrainEnergy R s p >= 10^(-13) * R^6 * s^4."
+    - lean: "OeisA339546.maxVolumeInscribed_defect_energy_lower_bound"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Theorem 1.5; Section 6.2)"
+      status: "proved"
+      note: "OeisA339546.lean:L7297. Defect-controlled elastic volume-deficit lower bound volumeDeficit S >= fejesTothConstant / n + c_el / (n * max(1, K)^2) - C_rem / n^2 whenever K = nonHexDefectCount (oneSkeleton S) <= c_0 * n^(1/6)."
+    - lean: "OeisA339546.maxVolumeInscribed_nonHexDefect_lower_bound"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Theorem 1.1; Section 6.2)"
+      status: "proved"
+      note: "OeisA339546.lean:L7312. Bowick-Nelson-Travesset non-hexagonal defect lower bound nonHexDefectCount (oneSkeleton S) >= c * n^(1/6) for all sufficiently large n."
+    - lean: "OeisA339546.maxVolumeInscribed_two_sided_defect_scars"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Theorem 1.1, eq. (5); Section 6.2)"
+      status: "proved"
+      note: "OeisA339546.lean:L7321. Two-sided topological defect-scar bounds lowValenceDefectCount (oneSkeleton S) >= c_low * n^(1/6) and highValenceDefectCount (oneSkeleton S) >= c_high * n^(1/6) for all sufficiently large n."
+    - lean: "OeisA339546.eventually_not_isMedialTriangulation_maxVolumeInscribed"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Theorem 1.1; Section 6.2)"
+      status: "proved"
+      note: "OeisA339546.lean:L7331. Asymptotic disproof of the Goldberg-Grace-Berman-Hanes mediality conjecture (OEIS A081621): for all sufficiently large n, no maximum-volume n-vertex inscribed polyhedron has a medial 1-skeleton."
+    - lean: "OeisA339546.eventually_not_hasExtremalMinValence_maxVolumeInscribed"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Theorem 1.1; Section 6.2)"
+      status: "proved"
+      note: "OeisA339546.lean:L7354. Strong asymptotic disproof of Hugo Pfoertner's OEIS A339546 conjecture: for all sufficiently large n, no maximum-volume n-vertex inscribed polyhedron satisfies HasExtremalMinValence."
+    - lean: "OeisA339546.not_forall_maxVolumeInscribed_hasExtremalMinValence"
+      module: "OeisA339546"
+      source: "paper/oeis_a339546.pdf (Theorem 1.1; Section 6.2)"
+      status: "proved"
+      note: "OeisA339546.lean:L7364. Refutation of the universal OEIS A339546 conjecture that every maximum-volume n-vertex inscribed polyhedron (n >= 4) satisfies HasExtremalMinValence."
