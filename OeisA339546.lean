@@ -3556,7 +3556,7 @@ private lemma w3b_q {B T x} {R : ℝ} (t : w3b_S B) (u : w3b_B B (1 / 2)) (w : T
   volume_pi, Measure.pi_pi, Fin.prod_univ_three] at r; simp only [s, Fin.isValue, Fin.ext_iff,
   Fin.val_zero, Fin.val_one, Fin.val_two, (by norm_num1 : 0 ≠ 2), (by norm_num1 : 1 ≠ 2),
   ↓reduceIte, Real.volume_Icc, sub_zero, ofReal_one, mul_one, ← ofReal_mul c,
-  ofReal_le_ofReal_iff (mul_nonneg c c), ← sum_div, div_le_iff₀ w3b_k.2.1] at r
+  ofReal_le_ofReal_iff (mul_nonneg c c), ← Finset.sum_div, div_le_iff₀ w3b_k.2.1] at r
  exact r.trans_eq (by ring1)
 private lemma w3b_v {B} (J : w3b_S B) (a : w3b_B B (1 / 2)) : ∑ q ∈ facetsOf B, w3b_A B q = 3 *
   polyVolume B := by
@@ -3598,7 +3598,7 @@ private lemma w3b_v {B} (J : w3b_S B) (a : w3b_B B (1 / 2)) : ∑ q ∈ facetsOf
    (filter_subset ..) fun x h n => by rw [j x h n, zero_smul]).trans l⟩))) (sub_nonneg.mpr
    ((div_le_one (b d)).mpr (inner_le_hull (w3b_f d).2.1 A.1))) f.le (sub_add_cancel 1 g)
  have e := congrArg ENNReal.toReal (K.antisymm le)
- rw [toReal_ofReal (sum_nonneg C), ← sum_div] at e; unfold polyVolume; linear_combination 3 * e
+ rw [toReal_ofReal (sum_nonneg C), ← Finset.sum_div] at e; unfold polyVolume; linear_combination 3 * e
 private noncomputable def w3b_w (S) (p) := by
  classical exact if h : ∃ x y z, IsPosFacet S x y z p then (h.choose, h.choose_spec.choose,
   h.choose_spec.choose_spec.choose) else (0, 0, 0)
@@ -3812,9 +3812,9 @@ private lemma w3b_G {n : ℕ} (e : 4 ≤ n) {S} (t : S.card = n) (c : w3b_S S) (
  choose B a using fun p : {q // q ∈ F} => w3b_C c b d p.2; have i (p) (h : p ∈ F) : 0 ≤ w3b_A S p
   * w3b_P S p / 24 := div_nonneg (mul_nonneg (w3b_a b h) (w3b_0 S p).1) (by norm_num1)
  have x : (∑ p ∈ F, w3b_A S p * w3b_P S p) / 24 ≤ D := w3b_d c (iUnion_subset fun p => (a p).2.1)
-  (by rw [sum_div]; exact sum_nonneg i) <| by
+  (by rw [Finset.sum_div]; exact sum_nonneg i) <| by
    rw [measure_iUnion₀ (fun p q ne => w3b_j b p.2 q.2 (Subtype.coe_ne_coe.mpr ne) ((a p).2.2.1 q
-    q.2) ((a q).2.2.1 p p.2)) fun p => (a p).1.nullMeasurableSet, tsum_fintype, sum_div,
+    q.2) ((a q).2.2.1 p p.2)) fun p => (a p).1.nullMeasurableSet, tsum_fintype, Finset.sum_div,
     ofReal_sum_of_nonneg i, ← F.sum_attach fun _ => ofReal (_ / 24)]
    exact sum_le_sum fun p _ => (a p).2.2.2
  have g : _ ≤ D := (sum_le_sum fun p h => show √3 / 6 * w3b_A S p ^ 2 + w3b_A S p * w3b_Q S p
@@ -3824,9 +3824,9 @@ private lemma w3b_G {n : ℕ} (e : 4 ≤ n) {S} (t : S.card = n) (c : w3b_S S) (
    (mul_le_of_le_one_left (w3b_f h).2.2.le (w3b_1 c h)) (w3b_a b h)) l.le
   have e1 : w3b_A S p * (4 * √3 * facetArea S p + w3b_Q S p) =
    4 * (√3 * (w3b_A S p * facetArea S p)) + w3b_A S p * w3b_Q S p := by ring1
-  unfold w3b_Q at e1 ⊢; unfold w3b_P; linarith only [o, m, e1]).trans (by rw [← sum_div]; exact x)
+  unfold w3b_Q at e1 ⊢; unfold w3b_P; linarith only [o, m, e1]).trans (by rw [← Finset.sum_div]; exact x)
  have j : (0 : ℝ) < n - 2 := by linarith only [z, y]
- rw [sum_add_distrib, ← mul_sum, ← sum_div, show (∑ p ∈ F, w3b_A S p ^ 2) = ((2 * n - 4 : ℕ) : ℝ)
+ rw [sum_add_distrib, ← mul_sum, ← Finset.sum_div, show (∑ p ∈ F, w3b_A S p ^ 2) = ((2 * n - 4 : ℕ) : ℝ)
   * A ^ 2 + ∑ p ∈ F, (w3b_A S p - A) ^ 2 by
    simp only [F, sub_sq, sum_add_distrib, sum_sub_distrib, sum_const, nsmul_eq_mul, ← sum_mul, ←
     mul_sum, f, k]; linear_combination -2 * A * div_mul_cancel₀ (3 * polyVolume S) y.ne',
@@ -4302,7 +4302,7 @@ private lemma w3b_D : ∃ (N D : ℕ), 4 ≤ N ∧ ∀ (n : ℕ), N ≤ n → �
     (by
     norm_num1 : (0 : ℝ) ≤
     24))).trans (by
-     rw [sum_add_distrib, ← mul_sum, ← sum_div]
+     rw [sum_add_distrib, ← mul_sum, ← Finset.sum_div]
      linarith only [vr, J.2.2.1.trans D2, add_div (1 : ℝ) 24 n] : ∑ p ∈ F, L p ≤ 25 / n)
   exact (h1.trans (mul_le_mul_of_nonneg_right h2 (sq_nonneg _))).trans_eq (by
    rw [sq, ← mul_assoc, div_mul_cancel₀ _ g.ne'])
